@@ -1,0 +1,2277 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>比賽便當團購訂購與管理系統</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --card: #ffffff;
+      --subtle: #f8f9fb;
+      --border: #e2e6ec;
+      --border-soft: #eef0f4;
+      --text: #18202c;
+      --muted: #5f6b7d;
+      --placeholder: #98a2b3;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-fg: #ffffff;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --warning-border: #fde68a;
+      --error: #dc2626;
+      --error-soft: #fef2f2;
+      --error-border: #fecaca;
+      --tag1-bg: #eef2ff; --tag1-fg: #3730a3; --tag1-bd: #c7d2fe;
+      --tag2-bg: #fff7ed; --tag2-fg: #9a3412; --tag2-bd: #fed7aa;
+      --tag3-bg: #ecfdf5; --tag3-fg: #065f46; --tag3-bd: #a7f3d0;
+      --tag4-bg: #fdf2f8; --tag4-fg: #9d174d; --tag4-bd: #fbcfe8;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+      --shadow-lg: 0 18px 40px rgba(16, 24, 40, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 14px 12px 64px; }
+    @media (min-width: 640px) { .container { padding: 20px 20px 64px; } }
+
+    .hidden { display: none !important; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .stack-sm > * + * { margin-top: 8px; }
+    .stack-md > * + * { margin-top: 14px; }
+    .stack-lg > * + * { margin-top: 18px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+    .card-pad { padding: 16px; }
+    @media (min-width: 640px) { .card-pad { padding: 20px; } }
+
+    .subtle-box {
+      background: var(--subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+    }
+
+    /* Buttons */
+    button, .btn-label {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s, border-color 0.15s, opacity 0.15s, transform 0.08s;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary { background: var(--primary); color: var(--primary-fg); padding: 9px 16px; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-secondary { background: #fff; color: var(--text); border-color: var(--border); padding: 8px 13px; }
+    .btn-secondary:hover:not(:disabled) { background: var(--subtle); border-color: #cbd2dc; }
+    .btn-danger-soft { background: var(--error-soft); color: var(--error); border-color: var(--error-border); padding: 7px 12px; }
+    .btn-warn-soft { background: var(--warning-soft); color: var(--warning); border-color: var(--warning-border); padding: 7px 12px; }
+    .btn-link { background: transparent; border: none; color: var(--primary); padding: 4px 6px; font-weight: 600; }
+    .btn-link:hover { text-decoration: underline; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .btn-lg { padding: 12px 20px; font-size: 15px; border-radius: 12px; }
+
+    /* Badges & Tints */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .b-primary { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    .b-success { background: var(--success-soft); color: var(--success); border-color: var(--success-border); }
+    .b-warning { background: var(--warning-soft); color: var(--warning); border-color: var(--warning-border); }
+    .b-error { background: var(--error-soft); color: var(--error); border-color: var(--error-border); }
+    .b-neutral { background: var(--subtle); color: var(--muted); border-color: var(--border); }
+    .t-0 { background: var(--tag1-bg); color: var(--tag1-fg); border: 1px solid var(--tag1-bd); }
+    .t-1 { background: var(--tag2-bg); color: var(--tag2-fg); border: 1px solid var(--tag2-bd); }
+    .t-2 { background: var(--tag3-bg); color: var(--tag3-fg); border: 1px solid var(--tag3-bd); }
+    .t-3 { background: var(--tag4-bg); color: var(--tag4-fg); border: 1px solid var(--tag4-bd); }
+
+    /* Inputs */
+    .input {
+      width: 100%;
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .input::placeholder { color: var(--placeholder); }
+    .input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .input-sm { padding: 6px 10px; font-size: 13px; border-radius: 8px; }
+    label.field-label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+
+    /* Top Bar */
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 10px 14px; border-radius: 14px;
+    }
+    .event-tabs {
+      display: flex; align-items: center; gap: 6px; overflow-x: auto; flex: 1; min-width: 0;
+      scrollbar-width: none; padding: 2px 0;
+    }
+    .event-tabs::-webkit-scrollbar { display: none; }
+    .ev-pill {
+      padding: 7px 12px; border-radius: 9px; font-size: 13px; font-weight: 600;
+      background: var(--subtle); color: var(--muted); border: 1px solid var(--border);
+    }
+    .ev-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Layout Grids */
+    .parent-grid { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+    @media (min-width: 920px) { .parent-grid { grid-template-columns: 1fr 1fr; } }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 860px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 12px; } }
+
+    .import-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 900px) { .import-grid { grid-template-columns: 5fr 7fr; } }
+
+    .pickup-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 600px) { .pickup-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 960px) { .pickup-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .export-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 860px) { .export-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    /* Menu Selection Card (Parent View) */
+    .menu-card {
+      background: #fff; border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 13px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    .menu-card.selected { border-color: var(--primary); background: #f8fbff; }
+    .step-btn { width: 36px; height: 36px; border-radius: 10px; font-size: 18px; padding: 0; }
+    .step-btn-sm { width: 28px; height: 28px; border-radius: 7px; font-size: 15px; padding: 0; }
+
+    /* Admin Tabs */
+    .admin-tabs {
+      display: flex; align-items: center; gap: 4px; padding: 6px;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .admin-tabs::-webkit-scrollbar { display: none; }
+    .atab {
+      padding: 9px 14px; border-radius: 9px; background: transparent;
+      color: var(--muted); font-size: 13px; font-weight: 600; position: relative;
+    }
+    .atab:hover { background: var(--subtle); color: var(--text); }
+    .atab.active { background: var(--primary-soft); color: var(--primary); }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th {
+      font-size: 12px; font-weight: 600; color: var(--muted);
+      background: var(--subtle); padding: 10px 10px; border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td { padding: 11px 10px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; }
+    tr:hover td { background: #fafbfc; }
+    tfoot td { background: var(--subtle); border-top: 2px solid var(--border); font-weight: 700; font-size: 12px; }
+
+    .desktop-only { display: none; }
+    .mobile-only { display: block; }
+    @media (min-width: 768px) {
+      .desktop-only { display: block; }
+      .mobile-only { display: none; }
+    }
+
+    /* Progress Bar */
+    .progress-track { width: 100%; height: 7px; border-radius: 999px; background: var(--border-soft); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(2px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      background: #fff; border-radius: 18px; width: 100%; max-width: 460px;
+      max-height: 90vh; overflow-y: auto; padding: 20px; box-shadow: var(--shadow-lg);
+    }
+    .modal-box-lg { max-width: 580px; }
+    .modal-box-sm { max-width: 340px; }
+
+    /* Global Loading Overlay */
+    .loading-pill {
+      position: fixed; top: 14px; right: 14px; z-index: 80;
+      background: var(--text); color: #fff; padding: 8px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 600; box-shadow: var(--shadow-lg);
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .spinner {
+      width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      z-index: 90; background: #18202c; color: #fff;
+      padding: 10px 18px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      box-shadow: var(--shadow-lg); opacity: 0; pointer-events: none; transition: opacity 0.2s;
+      max-width: 90vw; text-align: center;
+    }
+    .toast.show { opacity: 1; }
+
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .flex-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 540px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+    .print-only { display: none; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .card { border: 1px solid #ccc; box-shadow: none; }
+      .print-only { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Loading Indicator -->
+  <div id="loadingPill" class="loading-pill hidden">
+    <span class="spinner"></span>
+    <span id="loadingText">同步試算表中...</span>
+  </div>
+
+  <!-- Initial Splash -->
+  <div id="splashScreen" class="container" style="padding-top: 60px; text-align: center;">
+    <div class="card card-pad" style="max-width: 400px; margin: 0 auto;">
+      <div style="font-size: 32px; margin-bottom: 8px;">🍱</div>
+      <div style="font-size: 16px; font-weight: 700;">正在載入比賽便當訂購系統...</div>
+      <div id="splashMsg" style="font-size: 13px; color: var(--muted); margin-top: 6px;">連線 Google 試算表資料中，請稍候</div>
+    </div>
+  </div>
+
+  <div id="mainApp" class="container stack-md hidden">
+
+    <!-- ==================== GLOBAL TOP BAR ==================== -->
+    <div class="card topbar no-print">
+      <div class="event-tabs" id="eventTabsBar"></div>
+      <div class="flex-row" id="roleBarActions"></div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!--                       VIEW 1: GENERAL PARENT VIEW                         -->
+    <!-- ========================================================================= -->
+    <div id="parentView" class="stack-md">
+      <!-- Event Hero -->
+      <header class="card card-pad">
+        <div class="flex-between" style="align-items: flex-start;">
+          <div style="flex: 1; min-width: 240px;">
+            <div class="flex-row" style="margin-bottom: 8px;">
+              <span id="pCategoryBadge" class="badge b-primary"></span>
+              <span id="pStatusBadge" class="badge b-success">收單中</span>
+            </div>
+            <h1 id="pEventTitle" style="margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.01em;"></h1>
+            <p id="pEventSubtitle" style="margin: 6px 0 0; font-size: 13px; color: var(--muted);"></p>
+          </div>
+          <div class="subtle-box" style="padding: 12px 14px; min-width: 230px; font-size: 12px;">
+            <div class="flex-between" style="margin-bottom: 5px;">
+              <span style="color: var(--muted);">截止時間</span>
+              <strong id="pDeadlineLabel"></strong>
+            </div>
+            <div class="flex-between" style="margin-bottom: 7px;">
+              <span style="color: var(--muted);">剩餘時間</span>
+              <span id="pCountdown" class="mono" style="font-weight: 700; color: var(--primary);"></span>
+            </div>
+            <div class="flex-between" style="padding-top: 7px; border-top: 1px solid var(--border-soft);">
+              <span style="color: var(--muted);">費用請交給</span>
+              <strong id="pCollectors"></strong>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Parent 2 Columns -->
+      <div class="parent-grid">
+        <!-- Order Form -->
+        <section class="card card-pad stack-md">
+          <div class="flex-between">
+            <div>
+              <h2 style="margin: 0; font-size: 16px; font-weight: 800;">填寫便當訂購</h2>
+              <div style="font-size: 12px; color: var(--muted); margin-top: 2px;">填寫孩子姓名與數量，送出後即時寫入總表</div>
+            </div>
+            <span id="pMenuCountTag" class="badge b-neutral mono"></span>
+          </div>
+
+          <div id="pClosedNotice" class="hidden" style="padding: 14px; border-radius: 12px; background: var(--warning-soft); border: 1px solid var(--warning-border); color: var(--warning);">
+            <div style="font-weight: 800; margin-bottom: 4px;">本場次便當登記已截止</div>
+            <div id="pClosedText" style="font-size: 13px;"></div>
+          </div>
+
+          <form id="parentOrderForm" onsubmit="handleParentSubmit(event)" class="stack-md">
+            <div>
+              <label for="pChildName" class="field-label">1. 孩子姓名 <span style="color: var(--error);">*</span></label>
+              <input id="pChildName" type="text" required autocomplete="off" placeholder="請輸入孩子姓名（例：博掄）"
+                oninput="checkParentDuplicate()" class="input" />
+              <div id="pDupAlert" class="hidden" style="margin-top: 8px; padding: 11px 12px; border-radius: 10px; background: var(--warning-soft); border: 1px solid var(--warning-border); color: #92400e; font-size: 12px;">
+                <div id="pDupAlertText" style="font-weight: 600; margin-bottom: 7px;"></div>
+                <div class="flex-row" style="gap: 14px;">
+                  <label style="display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-weight: 700;">
+                    <input type="radio" name="pDupMode" value="merge" checked /> 追加合併到原訂單
+                  </label>
+                  <label style="display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-weight: 700;">
+                    <input type="radio" name="pDupMode" value="new" /> 另建獨立一筆
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="stack-sm">
+              <div class="flex-between">
+                <span class="field-label" style="margin: 0;">2. 選擇本場便當品項與數量 <span style="color: var(--error);">*</span></span>
+                <button type="button" onclick="resetParentFormQty()" class="btn-link" style="font-size: 12px;">數量歸零</button>
+              </div>
+              <div id="pMenuCards" class="stack-sm"></div>
+            </div>
+
+            <div>
+              <label for="pOrderNote" class="field-label">3. 備註需求（選填）</label>
+              <input id="pOrderNote" type="text" autocomplete="off" placeholder="例：飯少、不要酸菜、加辣" class="input" />
+            </div>
+
+            <div class="subtle-box flex-between" style="padding: 14px;">
+              <div>
+                <div style="font-size: 12px; color: var(--muted);">本次訂購總計（<span id="pFormTotalQty" class="mono" style="font-weight: 700; color: var(--text);">0</span> 個）</div>
+                <div id="pFormTotalAmt" class="mono" style="font-size: 22px; font-weight: 800; color: var(--primary);">$0</div>
+              </div>
+              <button id="pSubmitBtn" type="submit" class="btn-primary btn-lg">確認送出訂購</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Lookup Confirmation List -->
+        <section class="card" style="overflow: hidden;">
+          <div class="card-pad stack-sm" style="border-bottom: 1px solid var(--border-soft);">
+            <div class="flex-between">
+              <div>
+                <h2 style="margin: 0; font-size: 16px; font-weight: 800;">訂購成功確認名單</h2>
+                <div style="font-size: 12px; color: var(--muted); margin-top: 2px;">輸入孩子姓名即可確認訂購品項與繳費狀態</div>
+              </div>
+              <span id="pListCountBadge" class="badge b-primary mono">0 筆</span>
+            </div>
+            <div style="position: relative;">
+              <input id="pLookupSearch" type="text" placeholder="搜尋孩子姓名確認是否訂購成功..." oninput="renderParentLookup()" class="input" style="padding-right: 34px;" />
+              <button id="pLookupClearBtn" type="button" onclick="clearParentSearch()" class="hidden"
+                style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: transparent; border: none; color: var(--muted); padding: 4px;">✕</button>
+            </div>
+            <div id="pLookupStatusBar" class="hidden" style="padding: 9px 12px; border-radius: 10px; font-size: 12px; font-weight: 600;"></div>
+          </div>
+          <div id="pLookupList" style="max-height: 520px; overflow-y: auto;"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!--                       VIEW 2: ADMIN PARENT VIEW                           -->
+    <!-- ========================================================================= -->
+    <div id="adminView" class="hidden stack-md">
+      <!-- Admin Header -->
+      <header class="card card-pad no-print">
+        <div class="flex-between" style="align-items: flex-start;">
+          <div style="flex: 1; min-width: 240px;">
+            <div class="flex-row" style="margin-bottom: 6px;">
+              <span class="badge b-primary">管理者模式</span>
+              <span id="aStatusBadge" class="badge b-success">收單中</span>
+              <span id="aHiddenBadge" class="badge b-neutral hidden">未對家長公開</span>
+            </div>
+            <h1 id="aHeaderTitle" style="margin: 0; font-size: 20px; font-weight: 800;"></h1>
+            <div class="flex-row" style="margin-top: 6px; font-size: 12px; color: var(--muted); gap: 14px;">
+              <span>截止：<strong id="aHeaderDeadline" style="color: var(--text);"></strong> <span id="aCountdown" class="badge b-neutral mono" style="margin-left: 4px;"></span></span>
+              <span>收款負責人：<strong id="aHeaderCollectors" style="color: var(--text);"></strong></span>
+            </div>
+          </div>
+          <div class="flex-row">
+            <button type="button" onclick="openEventModal('create')" class="btn-primary btn-sm">+ 新增比賽場次</button>
+            <button id="aToggleLockBtn" type="button" onclick="toggleOrderLock()" class="btn-secondary btn-sm">結單鎖定</button>
+            <button type="button" onclick="openEventModal('edit')" class="btn-secondary btn-sm">本場菜單／密碼設定</button>
+          </div>
+        </div>
+        <div id="aMenuPills" class="flex-row" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border-soft); font-size: 12px;"></div>
+      </header>
+
+      <!-- KPI Grid -->
+      <section id="aKpiGrid" class="kpi-grid no-print"></section>
+
+      <!-- Admin Nav Tabs -->
+      <nav class="card admin-tabs no-print">
+        <button type="button" data-tab="orders" onclick="switchAdminTab('orders')" class="atab active">
+          📋 訂購與收款總表 <span id="aTabOrderCount" class="badge b-neutral mono">0</span>
+        </button>
+        <button type="button" data-tab="import" onclick="switchAdminTab('import')" class="atab">
+          ⚡ LINE 記事本智慧匯入
+        </button>
+        <button type="button" data-tab="pickup" onclick="switchAdminTab('pickup')" class="atab">
+          🍱 現場發餐核銷 <span id="aTabPickupBadge" class="badge b-neutral mono">0/0</span>
+        </button>
+        <button type="button" data-tab="export" onclick="switchAdminTab('export')" class="atab">
+          📤 公告文案與試算表
+        </button>
+      </nav>
+
+      <!-- ADMIN TAB 1: ORDERS -->
+      <main id="panel-orders" class="stack-md">
+        <section class="card card-pad no-print stack-sm">
+          <div class="flex-between">
+            <strong style="font-size: 14px;">+ 管理者代客快速登記</strong>
+            <span id="aQuickAddHint" style="font-size: 12px; color: var(--muted);">自動偵測同名並合併</span>
+          </div>
+          <form onsubmit="handleAdminQuickAdd(event)" class="stack-sm">
+            <div class="grid-2">
+              <div>
+                <label for="qaName" class="field-label">孩子姓名 *</label>
+                <input id="qaName" type="text" required autocomplete="off" placeholder="例：博掄" oninput="checkAdminDuplicate()" class="input input-sm" />
+              </div>
+              <div>
+                <label for="qaNote" class="field-label">備註（選填）</label>
+                <input id="qaNote" type="text" autocomplete="off" placeholder="例：飯少、不要酸菜" class="input input-sm" />
+              </div>
+            </div>
+            <div id="qaMenuInputs" class="flex-row" style="gap: 8px;"></div>
+            <div id="qaDuplicateBox" class="hidden" style="padding: 10px 12px; border-radius: 10px; background: var(--warning-soft); border: 1px solid var(--warning-border); color: #92400e; font-size: 12px;">
+              <div class="flex-between">
+                <span id="qaDuplicateMsg"></span>
+                <div class="flex-row">
+                  <label style="cursor: pointer; font-weight: 700;"><input type="radio" name="aDupMode" value="merge" checked /> 累加合併</label>
+                  <label style="cursor: pointer; font-weight: 700;"><input type="radio" name="aDupMode" value="new" /> 另建新單</label>
+                </div>
+              </div>
+            </div>
+            <div class="flex-between" style="padding-top: 4px;">
+              <div style="font-size: 12px; color: var(--muted);">本筆小計：<strong id="qaSubtotal" class="mono" style="font-size: 15px; color: var(--text);">$0</strong></div>
+              <div class="flex-row">
+                <button type="button" onclick="resetAdminQuickAdd()" class="btn-secondary btn-sm">重設</button>
+                <button id="qaSubmitBtn" type="submit" class="btn-primary btn-sm">加入名單</button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <section class="card" style="overflow: hidden;">
+          <div class="card-pad stack-sm no-print" style="border-bottom: 1px solid var(--border-soft);">
+            <div class="flex-between">
+              <input id="orderSearch" type="text" placeholder="搜尋孩子姓名、備註或收款人..." oninput="renderAdminOrders()" class="input input-sm" style="max-width: 300px;" />
+              <div class="flex-row">
+                <select id="orderSort" onchange="renderAdminOrders()" class="input input-sm" style="width: auto;">
+                  <option value="newest">排序：最新在前</option>
+                  <option value="oldest">排序：登記順序</option>
+                  <option value="unpaid">排序：未繳費優先</option>
+                  <option value="name">排序：姓名筆畫</option>
+                </select>
+                <button type="button" onclick="window.print()" class="btn-secondary btn-sm">列印</button>
+              </div>
+            </div>
+            <div id="filterChips" class="flex-row" style="gap: 6px;"></div>
+          </div>
+
+          <div class="print-only card-pad" style="border-bottom: 1px solid #ccc;">
+            <h2 id="printTitle" style="margin: 0; font-size: 18px;"></h2>
+            <p id="printSummary" style="margin: 4px 0 0; font-size: 12px;"></p>
+          </div>
+
+          <div class="table-wrap desktop-only">
+            <table>
+              <thead><tr id="ordersTableHead"></tr></thead>
+              <tbody id="ordersTableBody"></tbody>
+              <tfoot id="ordersTableFoot"></tfoot>
+            </table>
+          </div>
+          <div id="ordersMobileList" class="mobile-only"></div>
+          <div id="ordersEmpty" class="hidden" style="padding: 40px 16px; text-align: center; color: var(--muted); font-size: 13px;">
+            目前沒有符合條件的訂購紀錄
+          </div>
+        </section>
+      </main>
+
+      <!-- ADMIN TAB 2: LINE BATCH IMPORT -->
+      <main id="panel-import" class="hidden no-print">
+        <section class="card card-pad stack-md">
+          <div class="flex-between">
+            <div>
+              <h2 style="margin: 0; font-size: 16px; font-weight: 800;">LINE 記事本留言智慧批次匯入</h2>
+              <div id="importEventHint" style="font-size: 12px; color: var(--muted); margin-top: 2px;"></div>
+            </div>
+            <button type="button" onclick="fillSampleLineText()" class="btn-secondary btn-sm">填入本場範例留言測試</button>
+          </div>
+
+          <div class="import-grid">
+            <div class="stack-sm">
+              <label for="lineInput" class="field-label">貼上 LINE 留言（自動過濾日期／時間戳記與括號備註）</label>
+              <textarea id="lineInput" rows="10" oninput="parseLineInput()" placeholder="例：&#10;博掄排骨+1&#10;品妍 雞腿+2 排骨+1（飯少）" class="input mono" style="font-size: 13px; resize: vertical;"></textarea>
+              <div class="flex-between" style="font-size: 12px; color: var(--muted);">
+                <span id="importKeywordHint"></span>
+                <button type="button" onclick="clearLineInput()" class="btn-link" style="font-size: 12px;">清空文字</button>
+              </div>
+            </div>
+
+            <div class="stack-sm">
+              <div class="flex-between">
+                <span class="field-label" style="margin: 0;">解析預覽（匯入前可直接修改）</span>
+                <div id="parseStats" class="flex-row" style="gap: 6px;"></div>
+              </div>
+              <div id="parsePreviewContainer" class="subtle-box stack-sm" style="padding: 12px; min-height: 220px; max-height: 400px; overflow-y: auto;"></div>
+              <div class="flex-between" style="padding-top: 4px;">
+                <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer;">
+                  <input id="importMergeDup" type="checkbox" checked onchange="parseLineInput()" /> 同名孩子預設「累加合併」
+                </label>
+                <button id="confirmImportBtn" type="button" onclick="commitLineImport()" disabled class="btn-primary">
+                  <span id="confirmImportText">確認寫入試算表（0 筆）</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- ADMIN TAB 3: PICKUP -->
+      <main id="panel-pickup" class="hidden no-print">
+        <section class="card card-pad stack-md">
+          <div class="flex-between">
+            <div>
+              <h2 style="margin: 0; font-size: 16px; font-weight: 800;">比賽當天現場發餐核銷</h2>
+              <div style="font-size: 12px; color: var(--muted); margin-top: 2px;">即時同步至試算表，多支手機可同時協助現場發餐</div>
+            </div>
+            <button type="button" onclick="resetAllPickup()" class="btn-secondary btn-sm">本場全數重設未領</button>
+          </div>
+          <div id="pickupProgressBox" class="subtle-box stack-sm" style="padding: 14px;"></div>
+          <div class="flex-between">
+            <input id="pickupSearch" type="text" placeholder="快速搜尋孩子姓名..." oninput="renderPickup()" class="input input-sm" style="max-width: 300px;" />
+            <div class="flex-row" style="gap: 6px;">
+              <button type="button" onclick="setPickupFilter('pending')" data-pf="pending" class="pf-btn btn-sm">尚未領取</button>
+              <button type="button" onclick="setPickupFilter('picked')" data-pf="picked" class="pf-btn btn-sm">已領取</button>
+              <button type="button" onclick="setPickupFilter('all')" data-pf="all" class="pf-btn btn-sm">全部名單</button>
+            </div>
+          </div>
+          <div id="pickupGrid" class="pickup-grid"></div>
+        </section>
+      </main>
+
+      <!-- ADMIN TAB 4: EXPORT & GOOGLE SHEET -->
+      <main id="panel-export" class="hidden stack-md no-print">
+        <section class="card card-pad">
+          <div class="flex-between">
+            <div>
+              <h2 style="margin: 0; font-size: 15px; font-weight: 800;">Google 試算表與報表匯出</h2>
+              <div style="font-size: 12px; color: var(--muted); margin-top: 2px;">所有訂購與收款紀錄皆即時儲存在 Google 試算表中，也可下載 CSV 離線留存。</div>
+            </div>
+            <div class="flex-row">
+              <a id="openSheetLink" href="#" target="_blank" rel="noopener" class="btn-primary btn-sm" style="text-decoration: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 13px;">📊 開啟 Google 試算表</a>
+              <button type="button" onclick="exportCSV()" class="btn-secondary btn-sm">下載本場 CSV (Excel)</button>
+            </div>
+          </div>
+        </section>
+        <section id="exportTemplatesGrid" class="export-grid"></section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADMIN PIN LOGIN ==================== -->
+  <div id="pinModal" class="modal-bg hidden" onclick="closeModalOnBackdrop(event, 'pinModal')">
+    <div class="modal-box modal-box-sm stack-md" onclick="event.stopPropagation()">
+      <div class="flex-between">
+        <h3 style="margin: 0; font-size: 16px; font-weight: 800;">管理者家長快速解鎖</h3>
+        <button type="button" onclick="closeModal('pinModal')" class="btn-secondary btn-sm">✕</button>
+      </div>
+      <form onsubmit="handlePinSubmit(event)" class="stack-sm">
+        <div>
+          <label for="pinInput" class="field-label">請輸入管理者快速密碼</label>
+          <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="輸入密碼"
+            class="input mono" style="text-align: center; font-size: 18px; letter-spacing: 0.25em;" required />
+          <div id="pinError" class="hidden" style="color: var(--error); font-size: 12px; text-align: center; margin-top: 6px; font-weight: 600;"></div>
+          <div id="pinDefaultHint" style="color: var(--muted); font-size: 12px; text-align: center; margin-top: 6px;">
+            首次預設密碼：<strong class="mono" style="color: var(--text);">8888</strong>（進入後可修改）
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;">
+          <button type="button" onclick="appendPin('1')" class="btn-secondary mono" style="padding: 10px;">1</button>
+          <button type="button" onclick="appendPin('2')" class="btn-secondary mono" style="padding: 10px;">2</button>
+          <button type="button" onclick="appendPin('3')" class="btn-secondary mono" style="padding: 10px;">3</button>
+          <button type="button" onclick="appendPin('4')" class="btn-secondary mono" style="padding: 10px;">4</button>
+          <button type="button" onclick="appendPin('5')" class="btn-secondary mono" style="padding: 10px;">5</button>
+          <button type="button" onclick="appendPin('6')" class="btn-secondary mono" style="padding: 10px;">6</button>
+          <button type="button" onclick="appendPin('7')" class="btn-secondary mono" style="padding: 10px;">7</button>
+          <button type="button" onclick="appendPin('8')" class="btn-secondary mono" style="padding: 10px;">8</button>
+          <button type="button" onclick="appendPin('9')" class="btn-secondary mono" style="padding: 10px;">9</button>
+          <button type="button" onclick="clearPinInput()" class="btn-secondary" style="padding: 10px; font-size: 12px;">清除</button>
+          <button type="button" onclick="appendPin('0')" class="btn-secondary mono" style="padding: 10px;">0</button>
+          <button type="button" onclick="backspacePin()" class="btn-secondary" style="padding: 10px; font-size: 12px;">⌫</button>
+        </div>
+        <button id="pinSubmitBtn" type="submit" class="btn-primary btn-lg" style="width: 100%;">進入管理者後台</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PARENT RECEIPT ==================== -->
+  <div id="receiptModal" class="modal-bg hidden" onclick="closeModalOnBackdrop(event, 'receiptModal')">
+    <div class="modal-box stack-md" onclick="event.stopPropagation()">
+      <div style="text-align: center;">
+        <div style="width: 48px; height: 48px; border-radius: 50%; background: var(--success-soft); color: var(--success); border: 1px solid var(--success-border); margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800;">✓</div>
+        <h3 style="margin: 0; font-size: 18px; font-weight: 800;">便當訂購已登記成功！</h3>
+        <div id="receiptSub" style="font-size: 12px; color: var(--muted); margin-top: 4px;"></div>
+      </div>
+      <div id="receiptBody" class="subtle-box stack-sm" style="padding: 14px; font-size: 13px;"></div>
+      <div class="grid-2">
+        <button type="button" onclick="copyReceiptText()" class="btn-secondary" style="padding: 11px;">複製訂購憑證</button>
+        <button type="button" onclick="closeModal('receiptModal')" class="btn-primary" style="padding: 11px;">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PAYMENT & CHANGE CALCULATOR ==================== -->
+  <div id="paymentModal" class="modal-bg hidden" onclick="closeModalOnBackdrop(event, 'paymentModal')">
+    <div class="modal-box stack-md" onclick="event.stopPropagation()">
+      <div class="flex-between">
+        <h3 style="margin: 0; font-size: 16px; font-weight: 800;">收款登記與找零計算</h3>
+        <button type="button" onclick="closeModal('paymentModal')" class="btn-secondary btn-sm">✕</button>
+      </div>
+      <div id="pmOrderSummary" class="subtle-box" style="padding: 12px; font-size: 13px;"></div>
+      <div class="stack-sm">
+        <div>
+          <span class="field-label">收款狀態 / 收款負責人</span>
+          <div id="pmCollectorButtons" class="flex-row" style="gap: 6px;"></div>
+        </div>
+        <div id="pmMethodRow" class="stack-sm">
+          <div>
+            <span class="field-label">付款方式</span>
+            <div class="grid-2">
+              <button type="button" id="pmMethodCash" onclick="setPmMethod('現金')" class="btn-secondary">現金</button>
+              <button type="button" id="pmMethodTransfer" onclick="setPmMethod('轉帳')" class="btn-secondary">轉帳 / LINE Pay</button>
+            </div>
+          </div>
+          <div id="pmChangeCalcBox" class="subtle-box stack-sm" style="padding: 12px;">
+            <div class="flex-between" style="font-size: 12px;">
+              <strong>現場找零快速試算</strong>
+              <span style="color: var(--muted);">點選實收鈔票</span>
+            </div>
+            <div class="flex-row" style="gap: 6px;">
+              <button type="button" onclick="setPmReceived('exact')" class="btn-secondary btn-sm mono">剛剛好</button>
+              <button type="button" onclick="setPmReceived(200)" class="btn-secondary btn-sm mono">$200</button>
+              <button type="button" onclick="setPmReceived(300)" class="btn-secondary btn-sm mono">$300</button>
+              <button type="button" onclick="setPmReceived(500)" class="btn-secondary btn-sm mono">$500</button>
+              <button type="button" onclick="setPmReceived(1000)" class="btn-secondary btn-sm mono">$1,000</button>
+            </div>
+            <div class="flex-between">
+              <div class="flex-row" style="gap: 6px;">
+                <span style="font-size: 12px; color: var(--muted);">實收 $</span>
+                <input id="pmReceivedInput" type="number" min="0" oninput="updatePmChange()" class="input input-sm mono" style="width: 96px;" />
+              </div>
+              <div id="pmChangeResult" class="mono" style="font-size: 15px; font-weight: 800;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="flex-between" style="justify-content: flex-end; padding-top: 8px; border-top: 1px solid var(--border-soft);">
+        <button type="button" onclick="closeModal('paymentModal')" class="btn-secondary">取消</button>
+        <button type="button" onclick="savePaymentModal()" class="btn-primary">儲存收款狀態</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EDIT ORDER ==================== -->
+  <div id="editModal" class="modal-bg hidden" onclick="closeModalOnBackdrop(event, 'editModal')">
+    <div class="modal-box stack-md" onclick="event.stopPropagation()">
+      <div class="flex-between">
+        <h3 style="margin: 0; font-size: 16px; font-weight: 800;">編輯訂購內容</h3>
+        <button type="button" onclick="closeModal('editModal')" class="btn-secondary btn-sm">✕</button>
+      </div>
+      <form onsubmit="saveEditModal(event)" class="stack-sm">
+        <div>
+          <label for="edName" class="field-label">孩子姓名 *</label>
+          <input id="edName" type="text" required class="input input-sm" />
+        </div>
+        <div id="edMenuInputs" class="stack-sm"></div>
+        <div>
+          <label for="edNote" class="field-label">備註</label>
+          <input id="edNote" type="text" placeholder="例：飯少、不要酸菜" class="input input-sm" />
+        </div>
+        <div class="flex-between" style="padding-top: 8px; border-top: 1px solid var(--border-soft);">
+          <div style="font-size: 12px; color: var(--muted);">新小計：<strong id="edSubtotal" class="mono" style="font-size: 15px; color: var(--text);">$0</strong></div>
+          <div class="flex-row">
+            <button type="button" onclick="closeModal('editModal')" class="btn-secondary">取消</button>
+            <button type="submit" class="btn-primary">儲存修改</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EVENT / MENU / PIN SETTINGS ==================== -->
+  <div id="eventModal" class="modal-bg hidden" onclick="closeModalOnBackdrop(event, 'eventModal')">
+    <div class="modal-box modal-box-lg stack-md" onclick="event.stopPropagation()">
+      <div class="flex-between">
+        <h3 id="eventModalTitle" style="margin: 0; font-size: 16px; font-weight: 800;">比賽場次與菜單設定</h3>
+        <button type="button" onclick="closeModal('eventModal')" class="btn-secondary btn-sm">✕</button>
+      </div>
+
+      <div id="presetRow" class="subtle-box stack-sm hidden" style="padding: 12px;">
+        <div style="font-size: 12px; color: var(--muted); font-weight: 600;">快速套用菜單範本（套用後可自由修改）：</div>
+        <div class="flex-row" style="gap: 6px;">
+          <button type="button" onclick="applyMenuPreset('xport')" class="btn-secondary btn-sm">排骨／雞腿（2款）</button>
+          <button type="button" onclick="applyMenuPreset('healthy')" class="btn-secondary btn-sm">健康餐盒（3款含素）</button>
+          <button type="button" onclick="applyMenuPreset('classic')" class="btn-secondary btn-sm">傳統便當（4款含素）</button>
+        </div>
+      </div>
+
+      <form onsubmit="saveEventModal(event)" class="stack-md">
+        <div class="grid-2">
+          <div style="grid-column: 1 / -1;">
+            <label for="evTitle" class="field-label">比賽與訂購標題 *</label>
+            <input id="evTitle" type="text" required placeholder="例：12/13（日）X-port 便當訂購" class="input input-sm" />
+          </div>
+          <div>
+            <label for="evCategory" class="field-label">比賽場次簡稱（頁籤顯示）*</label>
+            <input id="evCategory" type="text" required placeholder="例：12/13 X-port" class="input input-sm" />
+          </div>
+          <div>
+            <label for="evCollectors" class="field-label">收款負責人（頓號分隔）*</label>
+            <input id="evCollectors" type="text" required placeholder="例：敏禎媽、品妍媽" class="input input-sm" />
+          </div>
+          <div>
+            <label for="evDeadlineLabel" class="field-label">截止說明文字 *</label>
+            <input id="evDeadlineLabel" type="text" required placeholder="例：12/9（三）中午 12:00" class="input input-sm" />
+          </div>
+          <div>
+            <label for="evDeadlineISO" class="field-label">倒數截止日期時間 *</label>
+            <input id="evDeadlineISO" type="datetime-local" required class="input input-sm" />
+          </div>
+          <div style="grid-column: 1 / -1;">
+            <label for="evSubtitle" class="field-label">給家長的補充說明</label>
+            <input id="evSubtitle" type="text" placeholder="例：統一登記到截止時間，請備註孩子姓名" class="input input-sm" />
+          </div>
+          <div style="grid-column: 1 / -1;">
+            <label style="display: inline-flex; align-items: center; gap: 7px; font-size: 13px; cursor: pointer;">
+              <input id="evVisible" type="checkbox" checked /> 對一般家長公開顯示此場次（取消則僅管理者可見）
+            </label>
+          </div>
+        </div>
+
+        <div class="stack-sm" style="padding-top: 10px; border-top: 1px solid var(--border-soft);">
+          <div class="flex-between">
+            <strong style="font-size: 13px;">本場專屬便當選項與價格</strong>
+            <button type="button" onclick="addTempMenuItem()" class="btn-secondary btn-sm">+ 新增品項</button>
+          </div>
+          <div id="evMenuList" class="stack-sm"></div>
+        </div>
+
+        <div id="pinSettingsSection" style="padding-top: 10px; border-top: 1px solid var(--border-soft);">
+          <div class="flex-between">
+            <div>
+              <div style="font-size: 13px; font-weight: 700;">修改管理者快速密碼</div>
+              <div style="font-size: 12px; color: var(--muted);">留空不變（4~12 碼數字或英數）</div>
+            </div>
+            <input id="evNewPin" type="text" maxlength="12" autocomplete="off" placeholder="輸入新密碼（選填）" class="input input-sm mono" style="width: 170px;" />
+          </div>
+        </div>
+
+        <div class="flex-between" style="padding-top: 10px; border-top: 1px solid var(--border-soft);">
+          <div id="evDangerActions" class="flex-row" style="gap: 6px;">
+            <button type="button" onclick="clearCurrentEventOrders()" class="btn-warn-soft btn-sm">清空本場名單</button>
+            <button id="deleteEventBtn" type="button" onclick="deleteCurrentEvent()" class="btn-danger-soft btn-sm">刪除此比賽</button>
+          </div>
+          <div class="flex-row" style="margin-left: auto;">
+            <button type="button" onclick="closeModal('eventModal')" class="btn-secondary">取消</button>
+            <button id="evSaveBtn" type="submit" class="btn-primary">儲存設定</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ==================== STATE ====================
+    let serverState = { pinCustomized: false, spreadsheetUrl: '', events: [] };
+    let activeEventId = '';
+    let isAdminMode = false;
+    let adminPinSession = '';
+    let activeAdminTab = 'orders';
+    let activeOrderFilter = 'all';
+    let pickupFilter = 'pending';
+
+    let pFormQty = {};
+    let aFormQty = {};
+    let parsedRows = [];
+    let currentPaymentOrderId = null;
+    let pmSelectedCollector = '';
+    let pmSelectedMethod = '現金';
+    let currentEditOrderId = null;
+    let edQty = {};
+    let eventModalMode = 'edit';
+    let tempModalMenu = [];
+    let lastReceiptText = '';
+    let toastTimer = null;
+    let loadingCounter = 0;
+
+    // =========================================================================
+    // 👇【唯一需要修改的地方】把你部署 Apps Script 得到的 /exec 網址貼在下方引號內
+    // =========================================================================
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzS5wgPJ2yl7-hasakeNKhWrmiY73_L5s3tcT1C5mD7tj_9wbBAxxA79tJj5Zy4fbR3LQ/exec';
+
+    // ==================== FETCH API BRIDGE (GitHub Pages -> GAS) ====================
+    function setLoading(show, text) {
+      if (show) loadingCounter++;
+      else loadingCounter = Math.max(0, loadingCounter - 1);
+      const pill = document.getElementById('loadingPill');
+      if (loadingCounter > 0) {
+        if (text) document.getElementById('loadingText').textContent = text;
+        pill.classList.remove('hidden');
+      } else {
+        pill.classList.add('hidden');
+      }
+    }
+
+    function buildApiBody(fnName, args) {
+      const a = args || [];
+      switch (fnName) {
+        case 'getAdminState':
+        case 'verifyAdminPin':
+          return { action: fnName, pin: a[0] };
+        case 'submitParentOrder':
+          return { action: fnName, payload: a[0] };
+        case 'adminSaveOrder':
+        case 'adminSaveEvent':
+          return { action: fnName, pin: a[0], payload: a[1] };
+        case 'adminAdjustOrderItem':
+          return { action: fnName, pin: a[0], payload: { orderId: a[1], menuId: a[2], delta: a[3] } };
+        case 'adminUpdatePayment':
+          return { action: fnName, pin: a[0], payload: { orderId: a[1], paidTo: a[2], payMethod: a[3] } };
+        case 'adminTogglePickup':
+        case 'adminDeleteOrder':
+          return { action: fnName, pin: a[0], payload: { orderId: a[1] } };
+        case 'adminResetPickup':
+        case 'adminToggleLock':
+        case 'adminClearEventOrders':
+        case 'adminDeleteEvent':
+          return { action: fnName, pin: a[0], payload: { eventId: a[1] } };
+        case 'adminBatchImport':
+          return { action: fnName, pin: a[0], payload: { eventId: a[1], rows: a[2], mergeDup: a[3] } };
+        default:
+          return { action: fnName, payload: a[0] || {} };
+      }
+    }
+
+    function runGas(fnName, args, loadingMsg) {
+      if (!GAS_API_URL || GAS_API_URL.indexOf('https://script.google.com/') !== 0) {
+        return Promise.reject(new Error('尚未設定 Google Apps Script 網址：請編輯 index.html，把 GAS_API_URL 換成你部署的 /exec 網址。'));
+      }
+      setLoading(true, loadingMsg || '同步試算表中...');
+
+      let fetchPromise;
+      if (fnName === 'getPublicState') {
+        const sep = GAS_API_URL.indexOf('?') === -1 ? '?' : '&';
+        fetchPromise = fetch(GAS_API_URL + sep + 'action=getPublicState&t=' + Date.now(), {
+          method: 'GET',
+          redirect: 'follow'
+        });
+      } else {
+        fetchPromise = fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(buildApiBody(fnName, args)),
+          redirect: 'follow'
+        });
+      }
+
+      return fetchPromise
+        .then(function (resp) {
+          if (!resp.ok) throw new Error('伺服器回應異常（HTTP ' + resp.status + '），請確認 Apps Script 已設為「所有人」存取。');
+          return resp.text();
+        })
+        .then(function (text) {
+          setLoading(false);
+          let data;
+          try {
+            data = JSON.parse(text);
+          } catch (e) {
+            throw new Error('回傳格式非 JSON：請確認 Apps Script 部署時「誰可以存取」已選擇「所有人」，且網址結尾為 /exec。');
+          }
+          if (fnName === 'verifyAdminPin' && !data.ok) {
+            return { ok: false, message: data.error || '密碼不正確' };
+          }
+          if (!data.ok) {
+            throw new Error(data.error || '操作失敗，請稍後再試');
+          }
+          if (fnName === 'getPublicState') {
+            return data.state;
+          }
+          return data;
+        })
+        .catch(function (err) {
+          setLoading(false);
+          throw err;
+        });
+    }
+
+    function applyServerState(nextState, preferredEventId) {
+      serverState = nextState || { pinCustomized: false, spreadsheetUrl: '', events: [] };
+      if (preferredEventId) activeEventId = preferredEventId;
+      if (!serverState.events.some(function (e) { return e.id === activeEventId; })) {
+        activeEventId = serverState.events[0] ? serverState.events[0].id : '';
+      }
+      renderAll();
+    }
+
+    function refreshFromServer(silent) {
+      const call = isAdminMode
+        ? runGas('getAdminState', [adminPinSession], '重新整理最新資料...')
+        : runGas('getPublicState', [], '重新整理最新名單...');
+      call.then(function (res) {
+        const st = isAdminMode ? res.state : res;
+        applyServerState(st);
+        document.getElementById('splashScreen').classList.add('hidden');
+        document.getElementById('mainApp').classList.remove('hidden');
+        if (!silent) showToast('已同步最新試算表資料');
+      }).catch(function (err) {
+        const splash = document.getElementById('splashScreen');
+        if (!splash.classList.contains('hidden')) {
+          document.getElementById('splashMsg').textContent = '載入失敗：' + err.message;
+        }
+        showToast(err.message);
+      });
+    }
+
+    // ==================== HELPERS ====================
+    function getActiveEvent() {
+      return serverState.events.find(function (e) { return e.id === activeEventId; }) || serverState.events[0];
+    }
+
+    function selectEvent(eventId) {
+      activeEventId = eventId;
+      pFormQty = {};
+      aFormQty = {};
+      activeOrderFilter = 'all';
+      parsedRows = [];
+      const li = document.getElementById('lineInput'); if (li) li.value = '';
+      const pn = document.getElementById('pChildName'); if (pn) pn.value = '';
+      const po = document.getElementById('pOrderNote'); if (po) po.value = '';
+      const ps = document.getElementById('pLookupSearch'); if (ps) ps.value = '';
+      renderAll();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatMoney(n) {
+      return '$' + Number(n || 0).toLocaleString('zh-TW');
+    }
+
+    function getOrderTotalQty(ev, order) {
+      return ev.menu.reduce(function (s, m) { return s + (Number(order.items[m.id]) || 0); }, 0);
+    }
+
+    function getOrderAmount(ev, order) {
+      return ev.menu.reduce(function (s, m) { return s + (Number(order.items[m.id]) || 0) * Number(m.price); }, 0);
+    }
+
+    function getEventSummary(ev) {
+      const itemCounts = {};
+      ev.menu.forEach(function (m) { itemCounts[m.id] = 0; });
+      let totalQty = 0, totalAmount = 0, paidAmount = 0, unpaidAmount = 0, unpaidCount = 0, pickedOrders = 0, pickedBoxes = 0;
+      const collectorTotals = {}, collectorCounts = {};
+      ev.collectors.forEach(function (c) { collectorTotals[c] = 0; collectorCounts[c] = 0; });
+
+      (ev.orders || []).forEach(function (o) {
+        const q = getOrderTotalQty(ev, o);
+        const a = getOrderAmount(ev, o);
+        totalQty += q; totalAmount += a;
+        ev.menu.forEach(function (m) { itemCounts[m.id] += Number(o.items[m.id]) || 0; });
+        if (o.paidTo) {
+          paidAmount += a;
+          if (collectorTotals[o.paidTo] === undefined) { collectorTotals[o.paidTo] = 0; collectorCounts[o.paidTo] = 0; }
+          collectorTotals[o.paidTo] += a;
+          collectorCounts[o.paidTo] += 1;
+        } else {
+          unpaidAmount += a;
+          unpaidCount += 1;
+        }
+        if (o.pickedUp) { pickedOrders += 1; pickedBoxes += q; }
+      });
+
+      return { itemCounts, totalQty, totalAmount, paidAmount, unpaidAmount, unpaidCount, pickedOrders, pickedBoxes, collectorTotals, collectorCounts };
+    }
+
+    function getCountdownInfo(deadlineISO) {
+      const t = new Date(deadlineISO);
+      if (isNaN(t.getTime())) return { text: '', expired: false };
+      const diff = t.getTime() - Date.now();
+      if (diff <= 0) return { text: '已過截止時間', expired: true };
+      const days = Math.floor(diff / 86400000);
+      const hrs = Math.floor((diff / 3600000) % 24);
+      const mins = Math.floor((diff / 60000) % 60);
+      return { text: days > 0 ? ('剩 ' + days + ' 天 ' + hrs + ' 小時') : ('剩 ' + hrs + ' 小時 ' + mins + ' 分'), expired: false };
+    }
+
+    function tagCls(i) { return 't-' + (i % 4); }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
+    }
+
+    function copyText(text, okMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { showToast(okMsg); }).catch(function () { fallbackCopy(text, okMsg); });
+      } else {
+        fallbackCopy(text, okMsg);
+      }
+    }
+
+    function fallbackCopy(text, okMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { document.execCommand('copy'); showToast(okMsg); } catch (e) { showToast('請手動選取複製'); }
+      document.body.removeChild(ta);
+    }
+
+    // ==================== TOP BAR & ROLE ====================
+    function renderTopBar() {
+      const ev = getActiveEvent();
+      document.getElementById('eventTabsBar').innerHTML = serverState.events.map(function (e) {
+        const active = ev && e.id === ev.id;
+        const hiddenTxt = (isAdminMode && e.visibleToParents === false) ? ' (隱藏)' : '';
+        return '<button type="button" onclick="selectEvent(\'' + escapeHtml(e.id) + '\')" class="ev-pill ' + (active ? 'active' : '') + '">' +
+          escapeHtml(e.category || e.title) + hiddenTxt + (e.locked ? ' 🔒' : '') + '</button>';
+      }).join('');
+
+      document.getElementById('roleBarActions').innerHTML =
+        '<button type="button" onclick="refreshFromServer(false)" class="btn-secondary btn-sm" title="重新同步最新資料">🔄 同步</button>' +
+        (isAdminMode
+          ? '<button type="button" onclick="exitAdminMode()" class="btn-secondary btn-sm">返回一般家長頁</button>'
+          : '<button type="button" onclick="openPinModal()" class="btn-secondary btn-sm">🔐 管理者登入</button>');
+    }
+
+    function openPinModal() {
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinError').classList.add('hidden');
+      document.getElementById('pinDefaultHint').classList.toggle('hidden', Boolean(serverState.pinCustomized));
+      document.getElementById('pinModal').classList.remove('hidden');
+      setTimeout(function () { document.getElementById('pinInput').focus(); }, 60);
+    }
+
+    function appendPin(d) {
+      const el = document.getElementById('pinInput');
+      if (el.value.length < 12) el.value += d;
+      document.getElementById('pinError').classList.add('hidden');
+    }
+    function backspacePin() {
+      const el = document.getElementById('pinInput');
+      el.value = el.value.slice(0, -1);
+    }
+    function clearPinInput() {
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinError').classList.add('hidden');
+    }
+
+    function handlePinSubmit(e) {
+      e.preventDefault();
+      const pin = document.getElementById('pinInput').value.trim();
+      if (!pin) return;
+      document.getElementById('pinSubmitBtn').disabled = true;
+      runGas('verifyAdminPin', [pin], '驗證管理者密碼...').then(function (res) {
+        document.getElementById('pinSubmitBtn').disabled = false;
+        if (res && res.ok) {
+          isAdminMode = true;
+          adminPinSession = pin;
+          closeModal('pinModal');
+          applyServerState(res.state);
+          showToast('已進入管理者家長後台');
+        } else {
+          const errEl = document.getElementById('pinError');
+          errEl.textContent = (res && res.message) || '密碼不正確';
+          errEl.classList.remove('hidden');
+        }
+      }).catch(function (err) {
+        document.getElementById('pinSubmitBtn').disabled = false;
+        showToast(err.message);
+      });
+    }
+
+    function exitAdminMode() {
+      isAdminMode = false;
+      adminPinSession = '';
+      refreshFromServer(true);
+      showToast('已返回一般家長訂購頁面');
+    }
+
+    // ==================== PARENT VIEW ====================
+    function renderParentView() {
+      const ev = getActiveEvent();
+      if (!ev) return;
+      const cd = getCountdownInfo(ev.deadlineISO);
+
+      document.getElementById('pCategoryBadge').textContent = ev.category || '比賽便當';
+      document.getElementById('pEventTitle').textContent = ev.title;
+      document.getElementById('pEventSubtitle').textContent = ev.subtitle || '';
+      document.getElementById('pDeadlineLabel').textContent = ev.deadlineLabel;
+      document.getElementById('pCountdown').textContent = cd.text || '進行中';
+      document.getElementById('pCountdown').style.color = cd.expired ? 'var(--warning)' : 'var(--primary)';
+      document.getElementById('pCollectors').textContent = ev.collectors.join('、');
+      document.getElementById('pMenuCountTag').textContent = '共 ' + ev.menu.length + ' 款選項';
+
+      const st = document.getElementById('pStatusBadge');
+      st.textContent = ev.locked ? '已結單截止' : '收單中';
+      st.className = 'badge ' + (ev.locked ? 'b-warning' : 'b-success');
+
+      document.getElementById('pClosedNotice').classList.toggle('hidden', !ev.locked);
+      document.getElementById('pClosedText').textContent = '如需臨時異動，請聯繫 ' + ev.collectors.join('、') + '。您仍可在右側確認訂購紀錄。';
+      document.getElementById('parentOrderForm').classList.toggle('hidden', ev.locked);
+
+      ev.menu.forEach(function (m) { if (pFormQty[m.id] === undefined) pFormQty[m.id] = 0; });
+
+      document.getElementById('pMenuCards').innerHTML = ev.menu.map(function (m, idx) {
+        const qty = pFormQty[m.id] || 0;
+        return '<div class="menu-card ' + (qty > 0 ? 'selected' : '') + '">' +
+          '<div style="min-width:0;">' +
+            '<div class="flex-row" style="gap:6px;">' +
+              '<span class="badge ' + tagCls(idx) + ' mono">' + (idx + 1) + '</span>' +
+              '<strong style="font-size:15px;">' + escapeHtml(m.name) + '</strong>' +
+            '</div>' +
+            '<div class="mono" style="font-size:12px; color:var(--muted); margin-top:4px; padding-left:28px;">' +
+              '單價 <strong style="color:var(--text);">' + formatMoney(m.price) + '</strong>' +
+              (qty > 0 ? (' <span style="color:var(--primary); font-weight:700; margin-left:6px;">小計 ' + formatMoney(qty * m.price) + '</span>') : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="flex-row" style="gap:8px; flex-wrap:nowrap;">' +
+            '<button type="button" onclick="stepParentQty(\'' + escapeHtml(m.id) + '\',-1)" class="btn-secondary step-btn">−</button>' +
+            '<span class="mono" style="width:24px; text-align:center; font-size:16px; font-weight:800;">' + qty + '</span>' +
+            '<button type="button" onclick="stepParentQty(\'' + escapeHtml(m.id) + '\',1)" class="btn-primary step-btn">+</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+
+      let qtySum = 0, amtSum = 0;
+      ev.menu.forEach(function (m) { const q = pFormQty[m.id] || 0; qtySum += q; amtSum += q * m.price; });
+      document.getElementById('pFormTotalQty').textContent = qtySum;
+      document.getElementById('pFormTotalAmt').textContent = formatMoney(amtSum);
+
+      checkParentDuplicate();
+      renderParentLookup();
+    }
+
+    function stepParentQty(menuId, delta) {
+      pFormQty[menuId] = Math.max(0, (pFormQty[menuId] || 0) + delta);
+      renderParentView();
+    }
+
+    function resetParentFormQty() {
+      const ev = getActiveEvent();
+      if (!ev) return;
+      ev.menu.forEach(function (m) { pFormQty[m.id] = 0; });
+      renderParentView();
+    }
+
+    function checkParentDuplicate() {
+      const ev = getActiveEvent();
+      if (!ev) return;
+      const name = document.getElementById('pChildName').value.trim();
+      const box = document.getElementById('pDupAlert');
+      if (!name) { box.classList.add('hidden'); return; }
+      const existing = (ev.orders || []).find(function (o) { return o.name.trim() === name; });
+      if (existing) {
+        const desc = ev.menu.filter(function (m) { return (existing.items[m.id] || 0) > 0; }).map(function (m) { return m.shortName + '×' + existing.items[m.id]; }).join('、');
+        document.getElementById('pDupAlertText').textContent =
+          '提醒：名單中已有「' + name + '」（原訂：' + desc + '，應繳 ' + formatMoney(getOrderAmount(ev, existing)) + '），請問要追加合併還是另建一筆？';
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function handleParentSubmit(e) {
+      e.preventDefault();
+      const ev = getActiveEvent();
+      if (!ev || ev.locked) return;
+      const name = document.getElementById('pChildName').value.trim();
+      const note = document.getElementById('pOrderNote').value.trim();
+      const totalQty = ev.menu.reduce(function (s, m) { return s + (pFormQty[m.id] || 0); }, 0);
+      if (!name) { showToast('請輸入孩子姓名'); return; }
+      if (totalQty <= 0) { showToast('請至少選擇 1 個便當'); return; }
+
+      const dupRadio = document.querySelector('input[name="pDupMode"]:checked');
+      const dupMode = dupRadio ? dupRadio.value : 'merge';
+      const btn = document.getElementById('pSubmitBtn');
+      btn.disabled = true;
+
+      runGas('submitParentOrder', [{
+        eventId: ev.id, name: name, items: pFormQty, note: note, dupMode: dupMode
+      }], '送出訂購中...').then(function (res) {
+        btn.disabled = false;
+        applyServerState(res.state, ev.id);
+
+        const freshEv = getActiveEvent();
+        const saved = res.savedOrder;
+        const amt = getOrderAmount(freshEv, saved);
+        const itemsList = freshEv.menu
+          .filter(function (m) { return (saved.items[m.id] || 0) > 0; })
+          .map(function (m) { return m.name + ' × ' + saved.items[m.id] + '（' + formatMoney(saved.items[m.id] * m.price) + '）'; });
+
+        document.getElementById('receiptSub').textContent = res.isMerged
+          ? ('已為您將本次數量合併至「' + name + '」的訂單')
+          : ('已寫入 Google 試算表，隨時可於右側名單查詢確認');
+
+        document.getElementById('receiptBody').innerHTML =
+          '<div class="flex-between"><span style="color:var(--muted);">比賽場次</span><strong>' + escapeHtml(freshEv.title) + '</strong></div>' +
+          '<div class="flex-between"><span style="color:var(--muted);">孩子姓名</span><strong>' + escapeHtml(saved.name) + '</strong></div>' +
+          '<div style="padding-top:8px; border-top:1px solid var(--border-soft);">' +
+            '<div style="font-size:12px; color:var(--muted); margin-bottom:4px;">訂購明細</div>' +
+            itemsList.map(function (l) { return '<div style="font-weight:600;">・' + escapeHtml(l) + '</div>'; }).join('') +
+            (saved.note ? ('<div style="font-size:12px; color:var(--warning); margin-top:4px;">備註：' + escapeHtml(saved.note) + '</div>') : '') +
+          '</div>' +
+          '<div class="flex-between" style="padding-top:8px; border-top:1px solid var(--border-soft);">' +
+            '<span style="color:var(--muted);">應繳總金額</span>' +
+            '<strong class="mono" style="font-size:19px; color:var(--primary);">' + formatMoney(amt) + '</strong>' +
+          '</div>' +
+          '<div style="padding:10px; border-radius:9px; background:var(--primary-soft); color:var(--primary); font-size:12px;">' +
+            '請於 <strong>' + escapeHtml(freshEv.deadlineLabel) + '</strong> 前將費用交給 <strong>' + escapeHtml(freshEv.collectors.join('、')) + '</strong>，謝謝！' +
+          '</div>';
+
+        lastReceiptText = '【便當訂購憑證】\n場次：' + freshEv.title + '\n孩子姓名：' + saved.name + '\n品項：' + itemsList.join('、') +
+          (saved.note ? ('\n備註：' + saved.note) : '') + '\n應繳金額：' + formatMoney(amt) + '\n請於 ' + freshEv.deadlineLabel + ' 前交給 ' + freshEv.collectors.join('、');
+
+        document.getElementById('pChildName').value = '';
+        document.getElementById('pOrderNote').value = '';
+        freshEv.menu.forEach(function (m) { pFormQty[m.id] = 0; });
+        document.getElementById('pLookupSearch').value = name;
+        renderParentView();
+        document.getElementById('receiptModal').classList.remove('hidden');
+      }).catch(function (err) {
+        btn.disabled = false;
+        showToast(err.message);
+      });
+    }
+
+    function copyReceiptText() { copyText(lastReceiptText, '已複製訂購憑證！'); }
+    function clearParentSearch() { document.getElementById('pLookupSearch').value = ''; renderParentLookup(); }
+
+    function renderParentLookup() {
+      const ev = getActiveEvent();
+      if (!ev) return;
+      const q = (document.getElementById('pLookupSearch').value || '').trim();
+      document.getElementById('pLookupClearBtn').classList.toggle('hidden', !q);
+      document.getElementById('pListCountBadge').textContent = '已登記 ' + ev.orders.length + ' 筆';
+
+      const sorted = ev.orders.slice().sort(function (a, b) { return (b.createdAt || '').localeCompare(a.createdAt || ''); });
+      const matched = q
+        ? sorted.filter(function (o) { return o.name.toLowerCase().includes(q.toLowerCase()) || (o.note || '').toLowerCase().includes(q.toLowerCase()); })
+        : sorted;
+
+      const bar = document.getElementById('pLookupStatusBar');
+      if (q) {
+        bar.classList.remove('hidden');
+        if (matched.length > 0) {
+          bar.style.background = 'var(--success-soft)'; bar.style.color = 'var(--success)'; bar.style.border = '1px solid var(--success-border)';
+          bar.textContent = '✅ 找到 ' + matched.length + ' 筆「' + q + '」的訂購紀錄，已登記成功！';
+        } else {
+          bar.style.background = 'var(--warning-soft)'; bar.style.color = 'var(--warning)'; bar.style.border = '1px solid var(--warning-border)';
+          bar.textContent = '尚未查到「' + q + '」的紀錄，請於左側填寫表單送出。';
+        }
+      } else {
+        bar.classList.add('hidden');
+      }
+
+      const listEl = document.getElementById('pLookupList');
+      if (matched.length === 0) {
+        listEl.innerHTML = '<div style="padding:40px 16px; text-align:center; color:var(--muted); font-size:13px;">' +
+          (q ? '查無符合姓名的訂購紀錄' : '本場目前尚無人登記，歡迎成為第一位訂購的家長！') + '</div>';
+        return;
+      }
+
+      listEl.innerHTML = matched.map(function (o) {
+        const amt = getOrderAmount(ev, o);
+        const badges = ev.menu.filter(function (m) { return (o.items[m.id] || 0) > 0; }).map(function (m, idx) {
+          return '<span class="badge ' + tagCls(idx) + '">' + escapeHtml(m.shortName) + ' × ' + o.items[m.id] + '</span>';
+        }).join('');
+        return '<div class="flex-between" style="padding:13px 16px; border-bottom:1px solid var(--border-soft);">' +
+          '<div style="min-width:0;">' +
+            '<div class="flex-row" style="gap:6px; margin-bottom:5px;">' +
+              '<strong style="font-size:15px;">' + escapeHtml(o.name) + '</strong>' +
+              (o.paidTo
+                ? '<span class="badge b-success">✓ 已繳（' + escapeHtml(o.paidTo) + '）</span>'
+                : '<span class="badge b-neutral">已登記・待繳費</span>') +
+            '</div>' +
+            '<div class="flex-row" style="gap:5px;">' + badges + '</div>' +
+            (o.note ? ('<div style="font-size:12px; color:var(--warning); margin-top:4px;">備註：' + escapeHtml(o.note) + '</div>') : '') +
+          '</div>' +
+          '<div style="text-align:right; flex-shrink:0;">' +
+            '<div class="mono" style="font-size:16px; font-weight:800;">' + formatMoney(amt) + '</div>' +
+            '<div style="font-size:12px; color:var(--muted);">' + getOrderTotalQty(ev, o) + ' 個</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    // ==================== ADMIN VIEW ====================
+    function renderAdminView() {
+      const ev = getActiveEvent();
+      if (!ev) return;
+      const s = getEventSummary(ev);
+      const cd = getCountdownInfo(ev.deadlineISO);
+
+      document.getElementById('aHeaderTitle').textContent = ev.title;
+      document.getElementById('aHeaderDeadline').textContent = ev.deadlineLabel;
+      document.getElementById('aHeaderCollectors').textContent = ev.collectors.join('、');
+      document.getElementById('aCountdown').textContent = cd.text;
+      document.getElementById('aHiddenBadge').classList.toggle('hidden', ev.visibleToParents !== false);
+
+      const st = document.getElementById('aStatusBadge');
+      st.textContent = ev.locked ? '已結單鎖定' : '收單中';
+      st.className = 'badge ' + (ev.locked ? 'b-warning' : 'b-success');
+      document.getElementById('aToggleLockBtn').textContent = ev.locked ? '🔓 解除鎖定' : '🔒 結單鎖定';
+
+      document.getElementById('aMenuPills').innerHTML = '<span style="color:var(--muted); font-weight:600;">本場菜單：</span>' +
+        ev.menu.map(function (m, i) {
+          return '<span class="badge b-neutral">' + (i + 1) + ') ' + escapeHtml(m.name) + ' <strong class="mono" style="color:var(--primary);">' + formatMoney(m.price) + '</strong></span>';
+        }).join('');
+
+      const paidPct = s.totalAmount > 0 ? Math.round((s.paidAmount / s.totalAmount) * 100) : 0;
+      const breakdownHtml = ev.menu.map(function (m, i) {
+        return '<span class="badge ' + tagCls(i) + '">' + escapeHtml(m.shortName) + ' <strong class="mono">' + (s.itemCounts[m.id] || 0) + '</strong></span>';
+      }).join('');
+      const collectorsHtml = ev.collectors.map(function (c) {
+        return '<div class="flex-between" style="font-size:12px;"><span style="color:var(--muted);">' + escapeHtml(c) + '</span>' +
+          '<strong class="mono">' + formatMoney(s.collectorTotals[c] || 0) + ' <span style="color:var(--muted); font-weight:400;">(' + (s.collectorCounts[c] || 0) + '筆)</span></strong></div>';
+      }).join('');
+
+      document.getElementById('aKpiGrid').innerHTML =
+        '<div class="card card-pad stack-sm">' +
+          '<div class="flex-between" style="font-size:12px; color:var(--muted);"><span>本場總便當</span><span class="mono">' + ev.orders.length + ' 筆</span></div>' +
+          '<div class="mono" style="font-size:24px; font-weight:800;">' + s.totalQty + ' <span style="font-size:12px; font-weight:500; color:var(--muted);">個</span></div>' +
+          '<div class="flex-row" style="gap:5px;">' + breakdownHtml + '</div>' +
+        '</div>' +
+        '<div class="card card-pad stack-sm">' +
+          '<div class="flex-between" style="font-size:12px; color:var(--muted);"><span>應收總金額</span><span class="mono" style="font-weight:700; color:' + (paidPct === 100 && s.totalAmount > 0 ? 'var(--success)' : 'var(--primary)') + ';">已收 ' + paidPct + '%</span></div>' +
+          '<div class="mono" style="font-size:24px; font-weight:800;">' + formatMoney(s.totalAmount) + '</div>' +
+          '<div class="progress-track"><div class="progress-fill" style="width:' + paidPct + '%; background:' + (paidPct === 100 ? 'var(--success)' : 'var(--primary)') + ';"></div></div>' +
+        '</div>' +
+        '<div class="card card-pad stack-sm">' +
+          '<div class="flex-between" style="font-size:12px; color:var(--muted);"><span>收款分帳統計</span><strong class="mono" style="color:var(--success);">' + formatMoney(s.paidAmount) + '</strong></div>' +
+          '<div class="stack-sm">' + collectorsHtml + '</div>' +
+        '</div>' +
+        '<div class="card card-pad stack-sm">' +
+          '<div class="flex-between" style="font-size:12px; color:var(--muted);"><span>待收款金額</span>' +
+            (s.unpaidCount === 0 && ev.orders.length > 0 ? '<span class="badge b-success">全數收齊</span>' : '<span class="badge b-warning mono">' + s.unpaidCount + ' 筆未繳</span>') +
+          '</div>' +
+          '<div class="mono" style="font-size:24px; font-weight:800; color:' + (s.unpaidAmount > 0 ? 'var(--warning)' : 'var(--success)') + ';">' + formatMoney(s.unpaidAmount) + '</div>' +
+          '<div style="font-size:12px; color:var(--muted);">' +
+            (s.unpaidCount > 0 ? '<button type="button" onclick="jumpToUnpaid()" class="btn-link" style="padding:0; font-size:12px;">查看未繳名單 →</button>' : '目前沒有待催繳款項') +
+          '</div>' +
+        '</div>';
+
+      document.getElementById('aTabOrderCount').textContent = ev.orders.length;
+      document.getElementById('aTabPickupBadge').textContent = s.pickedBoxes + '/' + s.totalQty;
+
+      const sheetLink = document.getElementById('openSheetLink');
+      if (serverState.spreadsheetUrl) {
+        sheetLink.href = serverState.spreadsheetUrl;
+        sheetLink.classList.remove('hidden');
+      } else {
+        sheetLink.classList.add('hidden');
+      }
+
+      renderAdminQuickAdd();
+      renderAdminFilterChips();
+      renderAdminOrders();
+      if (activeAdminTab === 'pickup') renderPickup();
+      if (activeAdminTab === 'export') renderExportTemplates();
+      if (activeAdminTab === 'import') renderImportHintsAndPreview();
+    }
+
+    function switchAdminTab(tab) {
+      activeAdminTab = tab;
+      ['orders', 'import', 'pickup', 'export'].forEach(function (t) {
+        document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.atab').forEach(function (btn) {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      if (tab === 'pickup') renderPickup();
+      if (tab === 'export') renderExportTemplates();
+      if (tab === 'import') renderImportHintsAndPreview();
+    }
+
+    function renderAdminQuickAdd() {
+      const ev = getActiveEvent();
+      const locked = ev.locked;
+      document.getElementById('qaName').disabled = locked;
+      document.getElementById('qaNote').disabled = locked;
+      document.getElementById('qaSubmitBtn').disabled = locked;
+      document.getElementById('aQuickAddHint').textContent = locked ? '本場已結單鎖定，如需補單請先解除鎖定' : '自動偵測同名並合併';
+      ev.menu.forEach(function (m) { if (aFormQty[m.id] === undefined) aFormQty[m.id] = 0; });
+
+      document.getElementById('qaMenuInputs').innerHTML = ev.menu.map(function (m) {
+        return '<div class="subtle-box flex-between" style="padding:7px 10px; min-width:165px; flex:1;">' +
+          '<div><div style="font-size:12px; font-weight:700;">' + escapeHtml(m.shortName) + '</div><div class="mono" style="font-size:12px; color:var(--muted);">' + formatMoney(m.price) + '</div></div>' +
+          '<div class="flex-row" style="gap:6px; flex-wrap:nowrap;">' +
+            '<button type="button" ' + (locked ? 'disabled' : '') + ' onclick="stepAdminQaQty(\'' + escapeHtml(m.id) + '\',-1)" class="btn-secondary step-btn-sm">−</button>' +
+            '<span class="mono" style="width:20px; text-align:center; font-weight:800;">' + (aFormQty[m.id] || 0) + '</span>' +
+            '<button type="button" ' + (locked ? 'disabled' : '') + ' onclick="stepAdminQaQty(\'' + escapeHtml(m.id) + '\',1)" class="btn-secondary step-btn-sm">+</button>' +
+          '</div></div>';
+      }).join('');
+
+      const sub = ev.menu.reduce(function (sum, m) { return sum + (aFormQty[m.id] || 0) * m.price; }, 0);
+      document.getElementById('qaSubtotal').textContent = formatMoney(sub);
+    }
+
+    function stepAdminQaQty(menuId, delta) {
+      aFormQty[menuId] = Math.max(0, (aFormQty[menuId] || 0) + delta);
+      renderAdminQuickAdd();
+    }
+
+    function checkAdminDuplicate() {
+      const ev = getActiveEvent();
+      const name = document.getElementById('qaName').value.trim();
+      const box = document.getElementById('qaDuplicateBox');
+      if (!name) { box.classList.add('hidden'); return; }
+      const existing = ev.orders.find(function (o) { return o.name.trim() === name; });
+      if (existing) {
+        const desc = ev.menu.filter(function (m) { return (existing.items[m.id] || 0) > 0; }).map(function (m) { return m.shortName + '×' + existing.items[m.id]; }).join('、');
+        document.getElementById('qaDuplicateMsg').textContent = '⚠️ 「' + name + '」已在本場名單中（原訂：' + desc + '）';
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function resetAdminQuickAdd() {
+      const ev = getActiveEvent();
+      document.getElementById('qaName').value = '';
+      document.getElementById('qaNote').value = '';
+      ev.menu.forEach(function (m) { aFormQty[m.id] = 0; });
+      document.getElementById('qaDuplicateBox').classList.add('hidden');
+      renderAdminQuickAdd();
+    }
+
+    function handleAdminQuickAdd(e) {
+      e.preventDefault();
+      const ev = getActiveEvent();
+      if (ev.locked) return;
+      const name = document.getElementById('qaName').value.trim();
+      const note = document.getElementById('qaNote').value.trim();
+      const total = ev.menu.reduce(function (s, m) { return s + (aFormQty[m.id] || 0); }, 0);
+      if (!name || total <= 0) { showToast('請輸入姓名並至少選擇 1 個便當'); return; }
+      const dupRadio = document.querySelector('input[name="aDupMode"]:checked');
+      const dupMode = dupRadio ? dupRadio.value : 'merge';
+
+      runGas('adminSaveOrder', [adminPinSession, { eventId: ev.id, name: name, items: aFormQty, note: note, dupMode: dupMode }], '儲存訂單中...').then(function (res) {
+        resetAdminQuickAdd();
+        applyServerState(res.state, ev.id);
+        showToast(res.message || '已儲存');
+      }).catch(function (err) { showToast(err.message); });
+    }
+
+    function renderAdminFilterChips() {
+      const ev = getActiveEvent();
+      const s = getEventSummary(ev);
+      const notesCount = ev.orders.filter(function (o) { return o.note && o.note.trim(); }).length;
+      const chips = [
+        { id: 'all', label: '全部 (' + ev.orders.length + ')' },
+        { id: 'unpaid', label: '未繳費 (' + s.unpaidCount + ')' }
+      ].concat(ev.collectors.map(function (c) { return { id: 'c:' + c, label: c + '收 (' + (s.collectorCounts[c] || 0) + ')' }; }))
+       .concat([{ id: 'notes', label: '有備註 (' + notesCount + ')' }]);
+
+      document.getElementById('filterChips').innerHTML = chips.map(function (ch) {
+        const active = activeOrderFilter === ch.id;
+        return '<button type="button" onclick="setOrderFilter(\'' + escapeHtml(ch.id) + '\')" class="' + (active ? 'btn-primary' : 'btn-secondary') + ' btn-sm" style="border-radius:999px;">' + escapeHtml(ch.label) + '</button>';
+      }).join('');
+    }
+
+    function setOrderFilter(f) { activeOrderFilter = f; renderAdminFilterChips(); renderAdminOrders(); }
+    function jumpToUnpaid() { switchAdminTab('orders'); setOrderFilter('unpaid'); }
+
+    function renderAdminOrders() {
+      const ev = getActiveEvent();
+      const s = getEventSummary(ev);
+      const locked = ev.locked;
+      const q = (document.getElementById('orderSearch').value || '').trim().toLowerCase();
+      const sort = document.getElementById('orderSort').value || 'newest';
+
+      const list = ev.orders.filter(function (o) {
+        if (activeOrderFilter === 'unpaid' && o.paidTo) return false;
+        if (activeOrderFilter === 'notes' && !(o.note && o.note.trim())) return false;
+        if (activeOrderFilter.indexOf('c:') === 0 && o.paidTo !== activeOrderFilter.slice(2)) return false;
+        if (q && (o.name + ' ' + (o.note || '') + ' ' + (o.paidTo || '')).toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      }).sort(function (a, b) {
+        if (sort === 'newest') return (b.createdAt || '').localeCompare(a.createdAt || '');
+        if (sort === 'oldest') return (a.createdAt || '').localeCompare(b.createdAt || '');
+        if (sort === 'unpaid') {
+          const d = (a.paidTo ? 1 : 0) - (b.paidTo ? 1 : 0);
+          return d !== 0 ? d : a.name.localeCompare(b.name, 'zh-Hant');
+        }
+        return a.name.localeCompare(b.name, 'zh-Hant');
+      });
+
+      document.getElementById('printTitle').textContent = ev.title + ' — 訂購與收款明細';
+      document.getElementById('printSummary').textContent = '共 ' + ev.orders.length + ' 筆 / ' + s.totalQty + ' 個便當（' +
+        ev.menu.map(function (m) { return m.name + ' ' + (s.itemCounts[m.id] || 0) + ' 個'; }).join('、') +
+        '）｜應收 ' + formatMoney(s.totalAmount) + '｜已收 ' + formatMoney(s.paidAmount) + '｜未收 ' + formatMoney(s.unpaidAmount);
+
+      document.getElementById('ordersTableHead').innerHTML =
+        '<th style="width:40px;">#</th><th>孩子姓名 / 備註</th>' +
+        ev.menu.map(function (m) { return '<th style="text-align:center;">' + escapeHtml(m.shortName) + ' <span class="mono">' + formatMoney(m.price) + '</span></th>'; }).join('') +
+        '<th style="text-align:right;">應繳金額</th><th>收款狀態</th><th style="text-align:right;" class="no-print">操作</th>';
+
+      const tbody = document.getElementById('ordersTableBody');
+      const mobileList = document.getElementById('ordersMobileList');
+      const emptyEl = document.getElementById('ordersEmpty');
+      if (list.length === 0) {
+        tbody.innerHTML = ''; mobileList.innerHTML = ''; document.getElementById('ordersTableFoot').innerHTML = '';
+        emptyEl.classList.remove('hidden'); return;
+      }
+      emptyEl.classList.add('hidden');
+
+      let fAmt = 0;
+      const fCounts = {};
+      ev.menu.forEach(function (m) { fCounts[m.id] = 0; });
+
+      tbody.innerHTML = list.map(function (o, idx) {
+        const amt = getOrderAmount(ev, o);
+        fAmt += amt;
+        ev.menu.forEach(function (m) { fCounts[m.id] += Number(o.items[m.id]) || 0; });
+        const payBtn = o.paidTo
+          ? '<button type="button" onclick="openPaymentModal(\'' + escapeHtml(o.id) + '\')" class="badge b-success" style="cursor:pointer;">✓ ' + escapeHtml(o.paidTo) + ' (' + escapeHtml(o.payMethod || '現金') + ')</button>'
+          : '<button type="button" onclick="openPaymentModal(\'' + escapeHtml(o.id) + '\')" class="badge b-warning" style="cursor:pointer;">未繳費・點此收款</button>';
+        return '<tr>' +
+          '<td class="mono" style="color:var(--muted); font-size:12px;">' + (idx + 1) + '</td>' +
+          '<td><div class="flex-row" style="gap:6px;"><strong>' + escapeHtml(o.name) + '</strong>' + (o.pickedUp ? '<span class="badge b-primary">已領餐</span>' : '') + '</div>' +
+            (o.note ? '<div style="font-size:12px; color:var(--warning); margin-top:2px;">備註：' + escapeHtml(o.note) + '</div>' : '') + '</td>' +
+          ev.menu.map(function (m) {
+            const qv = Number(o.items[m.id]) || 0;
+            return '<td style="text-align:center;" class="mono"><div class="flex-row" style="justify-content:center; gap:5px; flex-wrap:nowrap;">' +
+              (!locked ? '<button type="button" onclick="adjustOrderItem(\'' + escapeHtml(o.id) + '\',\'' + escapeHtml(m.id) + '\',-1)" class="btn-secondary step-btn-sm no-print">−</button>' : '') +
+              '<span style="width:20px; font-weight:' + (qv > 0 ? '800' : '400') + '; color:' + (qv > 0 ? 'var(--text)' : 'var(--muted)') + ';">' + qv + '</span>' +
+              (!locked ? '<button type="button" onclick="adjustOrderItem(\'' + escapeHtml(o.id) + '\',\'' + escapeHtml(m.id) + '\',1)" class="btn-secondary step-btn-sm no-print">+</button>' : '') +
+            '</div></td>';
+          }).join('') +
+          '<td style="text-align:right; font-weight:800;" class="mono">' + formatMoney(amt) + '</td>' +
+          '<td>' + payBtn + '</td>' +
+          '<td style="text-align:right; white-space:nowrap;" class="no-print">' +
+            '<button type="button" ' + (locked ? 'disabled' : '') + ' onclick="openEditModal(\'' + escapeHtml(o.id) + '\')" class="btn-secondary btn-sm" style="margin-right:4px;">編輯</button>' +
+            '<button type="button" ' + (locked ? 'disabled' : '') + ' onclick="deleteOrder(\'' + escapeHtml(o.id) + '\')" class="btn-danger-soft btn-sm">刪除</button>' +
+          '</td></tr>';
+      }).join('');
+
+      document.getElementById('ordersTableFoot').innerHTML =
+        '<tr><td colspan="2">篩選小計（共 ' + list.length + ' 筆）</td>' +
+        ev.menu.map(function (m) { return '<td style="text-align:center;" class="mono">' + fCounts[m.id] + '</td>'; }).join('') +
+        '<td style="text-align:right; color:var(--primary);" class="mono">' + formatMoney(fAmt) + '</td>' +
+        '<td colspan="2" style="text-align:right; color:var(--muted); font-weight:500;" class="no-print">點選收款狀態可切換負責人或試算找零</td></tr>';
+
+      mobileList.innerHTML = list.map(function (o, idx) {
+        const amt = getOrderAmount(ev, o);
+        const tags = ev.menu.filter(function (m) { return (o.items[m.id] || 0) > 0; }).map(function (m, mi) {
+          return '<span class="badge ' + tagCls(mi) + '">' + escapeHtml(m.shortName) + ' × ' + o.items[m.id] + '</span>';
+        }).join('');
+        return '<div style="padding:14px; border-bottom:1px solid var(--border-soft);" class="stack-sm">' +
+          '<div class="flex-between" style="align-items:flex-start;">' +
+            '<div><div class="flex-row" style="gap:6px;"><span class="mono" style="font-size:12px; color:var(--muted);">#' + (idx + 1) + '</span><strong>' + escapeHtml(o.name) + '</strong>' + (o.pickedUp ? '<span class="badge b-primary">已領</span>' : '') + '</div>' +
+            '<div class="flex-row" style="gap:5px; margin-top:6px;">' + tags + '</div>' +
+            (o.note ? '<div style="font-size:12px; color:var(--warning); margin-top:4px;">備註：' + escapeHtml(o.note) + '</div>' : '') + '</div>' +
+            '<strong class="mono" style="font-size:16px;">' + formatMoney(amt) + '</strong>' +
+          '</div>' +
+          '<div class="flex-between">' +
+            (o.paidTo
+              ? '<button type="button" onclick="openPaymentModal(\'' + escapeHtml(o.id) + '\')" class="badge b-success" style="padding:6px 10px;">✓ ' + escapeHtml(o.paidTo) + ' (' + escapeHtml(o.payMethod || '現金') + ')</button>'
+              : '<button type="button" onclick="openPaymentModal(\'' + escapeHtml(o.id) + '\')" class="badge b-warning" style="padding:6px 10px;">未繳費・登記收款</button>') +
+            '<div class="flex-row" style="gap:6px;">' +
+              '<button type="button" ' + (locked ? 'disabled' : '') + ' onclick="openEditModal(\'' + escapeHtml(o.id) + '\')" class="btn-secondary btn-sm">編輯</button>' +
+              '<button type="button" ' + (locked ? 'disabled' : '') + ' onclick="deleteOrder(\'' + escapeHtml(o.id) + '\')" class="btn-danger-soft btn-sm">刪除</button>' +
+            '</div>' +
+          '</div></div>';
+      }).join('');
+    }
+
+    function adjustOrderItem(orderId, menuId, delta) {
+      runGas('adminAdjustOrderItem', [adminPinSession, orderId, menuId, delta], '更新數量...').then(function (res) {
+        applyServerState(res.state);
+      }).catch(function (err) { showToast(err.message); });
+    }
+
+    function deleteOrder(orderId) {
+      if (!confirm('確定要刪除這筆訂購紀錄嗎？')) return;
+      runGas('adminDeleteOrder', [adminPinSession, orderId], '刪除中...').then(function (res) {
+        applyServerState(res.state);
+        showToast(res.message || '已刪除');
+      }).catch(function (err) { showToast(err.message); });
+    }
+
+    // ==================== PAYMENT & EDIT MODALS ====================
+    function openPaymentModal(orderId) {
+      const ev = getActiveEvent();
+      const o = ev.orders.find(function (x) { return x.id === orderId; });
+      if (!o) return;
+      currentPaymentOrderId = orderId;
+      pmSelectedCollector = o.paidTo || ev.collectors[0] || '';
+      pmSelectedMethod = o.payMethod || '現金';
+
+      const amt = getOrderAmount(ev, o);
+      const desc = ev.menu.filter(function (m) { return (o.items[m.id] || 0) > 0; }).map(function (m) { return m.name + ' × ' + o.items[m.id]; }).join('、');
+      document.getElementById('pmOrderSummary').innerHTML =
+        '<div class="flex-between"><strong style="font-size:15px;">' + escapeHtml(o.name) + '</strong><strong class="mono" style="font-size:17px; color:var(--primary);">應繳 ' + formatMoney(amt) + '</strong></div>' +
+        '<div style="color:var(--muted); margin-top:4px; font-size:12px;">' + escapeHtml(desc) + (o.note ? ('（' + escapeHtml(o.note) + '）') : '') + '</div>';
+
+      document.getElementById('pmReceivedInput').value = amt;
+      renderPmCollectorButtons();
+      renderPmMethodButtons();
+      updatePmChange();
+      document.getElementById('paymentModal').classList.remove('hidden');
+    }
+
+    function renderPmCollectorButtons() {
+      const ev = getActiveEvent();
+      const opts = [{ val: '', label: '標記未繳' }].concat(ev.collectors.map(function (c) { return { val: c, label: c + '收' }; }));
+      document.getElementById('pmCollectorButtons').innerHTML = opts.map(function (opt) {
+        const active = pmSelectedCollector === opt.val;
+        const cls = active ? (opt.val ? 'btn-primary' : 'btn-warn-soft') : 'btn-secondary';
+        return '<button type="button" onclick="selectPmCollector(\'' + escapeHtml(opt.val) + '\')" class="' + cls + '" style="flex:1;">' + escapeHtml(opt.label) + '</button>';
+      }).join('');
+      document.getElementById('pmMethodRow').classList.toggle('hidden', !pmSelectedCollector);
+    }
+
+    function selectPmCollector(v) { pmSelectedCollector = v; renderPmCollectorButtons(); }
+    function setPmMethod(m) { pmSelectedMethod = m; renderPmMethodButtons(); }
+    function renderPmMethodButtons() {
+      document.getElementById('pmMethodCash').className = pmSelectedMethod === '現金' ? 'btn-primary' : 'btn-secondary';
+      document.getElementById('pmMethodTransfer').className = pmSelectedMethod === '轉帳' ? 'btn-primary' : 'btn-secondary';
+      document.getElementById('pmChangeCalcBox').classList.toggle('hidden', pmSelectedMethod !== '現金');
+    }
+    function setPmReceived(v) {
+      const ev = getActiveEvent();
+      const o = ev.orders.find(function (x) { return x.id === currentPaymentOrderId; });
+      if (!o) return;
+      document.getElementById('pmReceivedInput').value = v === 'exact' ? getOrderAmount(ev, o) : v;
+      updatePmChange();
+    }
+    function updatePmChange() {
+      const ev = getActiveEvent();
+      const o = ev.orders.find(function (x) { return x.id === currentPaymentOrderId; });
+      if (!o) return;
+      const diff = (Number(document.getElementById('pmReceivedInput').value) || 0) - getOrderAmount(ev, o);
+      const el = document.getElementById('pmChangeResult');
+      if (diff === 0) { el.textContent = '剛好免找零'; el.style.color = 'var(--success)'; }
+      else if (diff > 0) { el.textContent = '應找 ' + formatMoney(diff); el.style.color = 'var(--primary)'; }
+      else { el.textContent = '尚缺 ' + formatMoney(Math.abs(diff)); el.style.color = 'var(--error)'; }
+    }
+
+    function savePaymentModal() {
+      runGas('adminUpdatePayment', [adminPinSession, currentPaymentOrderId, pmSelectedCollector, pmSelectedMethod], '更新收款狀態...').then(function (res) {
+        closeModal('paymentModal');
+        applyServerState(res.state);
+        showToast(res.message || '已更新收款');
+      }).catch(function (err) { showToast(err.message); });
+    }
+
+    function openEditModal(orderId) {
+      const ev = getActiveEvent();
+      const o = ev.orders.find(function (x) { return x.id === orderId; });
+      if (!o) return;
+      currentEditOrderId = orderId;
+      document.getElementById('edName').value = o.name;
+      document.getElementById('edNote').value = o.note || '';
+      edQty = {};
+      ev.menu.forEach(function (m) { edQty[m.id] = Number(o.items[m.id]) || 0; });
+      renderEdMenuInputs();
+      document.getElementById('editModal').classList.remove('hidden');
+    }
+
+    function renderEdMenuInputs() {
+      const ev = getActiveEvent();
+      document.getElementById('edMenuInputs').innerHTML = ev.menu.map(function (m) {
+        return '<div class="subtle-box flex-between" style="padding:8px 12px;">' +
+          '<div><div style="font-size:13px; font-weight:700;">' + escapeHtml(m.name) + '</div><div class="mono" style="font-size:12px; color:var(--muted);">' + formatMoney(m.price) + '</div></div>' +
+          '<div class="flex-row" style="gap:8px; flex-wrap:nowrap;">' +
+            '<button type="button" onclick="stepEdQty(\'' + escapeHtml(m.id) + '\',-1)" class="btn-secondary step-btn-sm">−</button>' +
+            '<span class="mono" style="width:22px; text-align:center; font-weight:800;">' + (edQty[m.id] || 0) + '</span>' +
+            '<button type="button" onclick="stepEdQty(\'' + escapeHtml(m.id) + '\',1)" class="btn-secondary step-btn-sm">+</button>' +
+          '</div></div>';
+      }).join('');
+      const sub = ev.menu.reduce(function (s, m) { return s + (edQty[m.id] || 0) * m.price; }, 0);
+      document.getElementById('edSubtotal').textContent = formatMoney(sub);
+    }
+
+    function stepEdQty(menuId, delta) { edQty[menuId] = Math.max(0, (edQty[menuId] || 0) + delta); renderEdMenuInputs(); }
+
+    function saveEditModal(e) {
+      e.preventDefault();
+      const ev = getActiveEvent();
+      const name = document.getElementById('edName').value.trim();
+      const note = document.getElementById('edNote').value.trim();
+      const total = ev.menu.reduce(function (s, m) { return s + (edQty[m.id] || 0); }, 0);
+      if (!name || total <= 0) { showToast('請填寫姓名並至少訂購 1 個便當'); return; }
+
+      runGas('adminSaveOrder', [adminPinSession, { orderId: currentEditOrderId, eventId: ev.id, name: name, items: edQty, note: note }], '儲存修改中...').then(function (res) {
+        closeModal('editModal');
+        applyServerState(res.state);
+        showToast(res.message || '已更新');
+      }).catch(function (err) { showToast(err.message); });
+    }
+
+    // ==================== LINE SMART PARSER ====================
+    function normalizeText(str) {
+      return str
+        .replace(/[！-～]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); })
+        .replace(/　/g, ' ').replace(/[×✕✖]/g, 'x').replace(/、/g, ' ');
+    }
+    function zhNumToInt(token) {
+      if (!token) return 1;
+      if (/^\d+$/.test(token)) return parseInt(token, 10);
+      const map = { '一': 1, '二': 2, '兩': 2, '两': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9, '十': 10 };
+      return map[token] || 1;
+    }
+    function isLineNoise(line) {
+      const s = line.trim();
+      if (!s) return true;
+      if (/^(?:20\d{2}[\/\-\.]\d{1,2}[\/\-\.]\d{1,2}|\d{1,2}\/\d{1,2})(?:\s*(?:[\(（][一二三四五六日天][\)）]|(?:星期|週|周)[一二三四五六日天]))?$/.test(s)) return true;
+      if (/^(?:上午|下午)?\s*\d{1,2}:\d{2}$/.test(s)) return true;
+      if (/^.{1,20}\s+(?:\d{1,2}\/\d{1,2}\s+)?(?:上午|下午)?\d{1,2}:\d{2}$/.test(s)) return true;
+      if (/^(?:已讀|收回訊息|記事本|留言)/.test(s)) return true;
+      return false;
+    }
+    function parseSingleLine(ev, rawLine) {
+      let s = normalizeText(rawLine).trim();
+      s = s.replace(/^(?:\d+[\.\、]|[①-⑳])\s*/, '');
+      s = s.replace(/^\d+\)\s+(?=[^\d])/, '');
+      const parenNotes = [];
+      s = s.replace(/\(([^()]+)\)/g, function (_, inner) {
+        const t = inner.trim();
+        if (t) parenNotes.push(t);
+        return ' ';
+      }).trim();
+
+      const kwList = [];
+      ev.menu.forEach(function (m, idx) {
+        const set = {};
+        [m.name, m.shortName, (idx + 1) + '號', '#' + (idx + 1)].concat(m.keywords || []).forEach(function (k) {
+          const c = normalizeText(String(k || '')).trim();
+          if (c && !set[c]) { set[c] = true; kwList.push({ kw: c, menuId: m.id }); }
+        });
+      });
+      kwList.sort(function (a, b) { return b.kw.length - a.kw.length; });
+      const escaped = kwList.map(function (k) { return k.kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); });
+      const kwMap = {};
+      kwList.forEach(function (k) { kwMap[k.kw] = k.menuId; });
+
+      const items = {};
+      ev.menu.forEach(function (m) { items[m.id] = 0; });
+      const matches = [];
+      if (escaped.length > 0) {
+        const regex = new RegExp('(' + escaped.join('|') + ')\\s*(?:[+x*X]|乘|加)?\\s*(\\d+|[一二兩两三四五六七八九十])?\\s*(?:個|份|盒|顆|隻|便當)?', 'g');
+        let m;
+        while ((m = regex.exec(s)) !== null) {
+          items[kwMap[m[1]]] = (items[kwMap[m[1]]] || 0) + zhNumToInt(m[2]);
+          matches.push({ start: m.index, end: m.index + m[0].length });
+        }
+      }
+
+      let name = '', note = '';
+      if (matches.length > 0) {
+        name = s.slice(0, matches[0].start).replace(/[:：,\-\s]+$/g, '').trim();
+        let rest = '', cursor = matches[0].start;
+        matches.forEach(function (seg) {
+          if (seg.start > cursor) rest += ' ' + s.slice(cursor, seg.start);
+          cursor = seg.end;
+        });
+        if (cursor < s.length) rest += ' ' + s.slice(cursor);
+        rest = rest.replace(/^[\s,:：\-+]+|[\s,:：\-+]+$/g, '').trim();
+        if (!name && rest && rest.length <= 6 && !/(飯|菜|辣|少|多|不要|加|去)/.test(rest)) {
+          name = rest; rest = '';
+        }
+        note = [rest].concat(parenNotes).filter(Boolean).join('、');
+      } else {
+        name = s.split(/\s+/)[0] || s;
+        note = [s].concat(parenNotes).filter(Boolean).join('、');
+      }
+      const totalQty = ev.menu.reduce(function (sum, m) { return sum + (items[m.id] || 0); }, 0);
+      return { raw: rawLine.trim(), name: name, items: items, note: note, selected: Boolean(name && totalQty > 0) };
+    }
+
+    function renderImportHintsAndPreview() {
+      const ev = getActiveEvent();
+      document.getElementById('importEventHint').textContent = '匯入目標：【' + ev.title + '】';
+      document.getElementById('importKeywordHint').textContent = '辨識關鍵字：' + ev.menu.map(function (m, i) { return (i + 1) + '號/' + m.shortName; }).join('、');
+      renderParsePreview();
+    }
+
+    function parseLineInput() {
+      const ev = getActiveEvent();
+      const lines = document.getElementById('lineInput').value.split(/\r?\n/);
+      const existingNames = {};
+      ev.orders.forEach(function (o) { existingNames[o.name.trim()] = true; });
+      const seen = {};
+      parsedRows = [];
+      lines.forEach(function (line) {
+        if (isLineNoise(line)) return;
+        const row = parseSingleLine(ev, line);
+        row.isDupExisting = Boolean(row.name && existingNames[row.name.trim()]);
+        row.isDupBatch = Boolean(row.name && seen[row.name.trim()]);
+        if (row.name) seen[row.name.trim()] = true;
+        parsedRows.push(row);
+      });
+      renderParsePreview();
+    }
+
+    function getRowTotalQty(ev, r) { return ev.menu.reduce(function (s, m) { return s + (Number(r.items[m.id]) || 0); }, 0); }
+
+    function renderParsePreview() {
+      const ev = getActiveEvent();
+      const box = document.getElementById('parsePreviewContainer');
+      const statsEl = document.getElementById('parseStats');
+      const btn = document.getElementById('confirmImportBtn');
+      const btnTxt = document.getElementById('confirmImportText');
+      if (parsedRows.length === 0) {
+        box.innerHTML = '<div style="padding:40px 10px; text-align:center; font-size:12px; color:var(--muted);">貼上 LINE 留言後，即時解析結果會顯示於此</div>';
+        statsEl.innerHTML = ''; btn.disabled = true; btnTxt.textContent = '確認寫入試算表（0 筆）'; return;
+      }
+      const validCount = parsedRows.filter(function (r) { return r.selected && r.name && getRowTotalQty(ev, r) > 0; }).length;
+      const warnCount = parsedRows.filter(function (r) { return !r.name || getRowTotalQty(ev, r) === 0; }).length;
+      const dupCount = parsedRows.filter(function (r) { return r.isDupExisting || r.isDupBatch; }).length;
+      statsEl.innerHTML = '<span class="badge b-success">可匯入 ' + validCount + '</span>' +
+        (dupCount > 0 ? '<span class="badge b-warning">重複 ' + dupCount + '</span>' : '') +
+        (warnCount > 0 ? '<span class="badge b-error">待修正 ' + warnCount + '</span>' : '');
+
+      const mergeChecked = document.getElementById('importMergeDup').checked;
+      box.innerHTML = parsedRows.map(function (r, idx) {
+        const ok = Boolean(r.name && getRowTotalQty(ev, r) > 0);
+        return '<div class="card" style="padding:10px 12px; border-radius:10px; ' + (!ok ? 'border-color:var(--error);' : '') + '">' +
+          '<div class="flex-between" style="margin-bottom:8px;">' +
+            '<div class="flex-row" style="gap:6px;">' +
+              '<input type="checkbox" ' + (r.selected ? 'checked' : '') + ' onchange="parsedRows[' + idx + '].selected=this.checked; renderParsePreview();" />' +
+              '<input type="text" value="' + escapeHtml(r.name) + '" placeholder="孩子姓名" oninput="updateParseRowName(' + idx + ',this.value)" class="input input-sm" style="width:105px; font-weight:700;" />' +
+              (!ok ? '<span class="badge b-error">需修正</span>' : '') +
+              (r.isDupExisting ? '<span class="badge b-warning">' + (mergeChecked ? '已有同名→合併' : '已有同名→新單') + '</span>' : '') +
+            '</div>' +
+            '<span style="font-size:12px; color:var(--muted);">原文：' + escapeHtml(r.raw) + '</span>' +
+          '</div>' +
+          '<div class="flex-row" style="gap:6px; padding-left:22px;">' +
+            ev.menu.map(function (m) {
+              return '<div class="subtle-box flex-row" style="padding:3px 7px; gap:5px; font-size:12px;">' +
+                '<span>' + escapeHtml(m.shortName) + '</span>' +
+                '<button type="button" onclick="stepParseRowQty(' + idx + ',\'' + escapeHtml(m.id) + '\',-1)" class="btn-secondary" style="width:22px;height:22px;padding:0;">−</button>' +
+                '<strong class="mono">' + (r.items[m.id] || 0) + '</strong>' +
+                '<button type="button" onclick="stepParseRowQty(' + idx + ',\'' + escapeHtml(m.id) + '\',1)" class="btn-secondary" style="width:22px;height:22px;padding:0;">+</button>' +
+              '</div>';
+            }).join('') +
+            '<input type="text" value="' + escapeHtml(r.note) + '" placeholder="備註" oninput="parsedRows[' + idx + '].note=this.value.trim()" class="input input-sm" style="flex:1; min-width:100px;" />' +
+          '</div></div>';
+      }).join('');
+
+      btn.disabled = validCount === 0 || ev.locked;
+      btnTxt.textContent = ev.locked ? '本場已鎖定' : ('確認寫入試算表（' + validCount + ' 筆）');
+    }
+
+    function updateParseRowName(idx, val) {
+      const ev = getActiveEvent();
+      parsedRows[idx].name = val.trim();
+      parsedRows[idx].isDupExisting = ev.orders.some(function (o) { return o.name.trim() === parsedRows[idx].name; });
+      renderParsePreview();
+    }
+    function stepParseRowQty(idx, menuId, delta) {
+      const ev = getActiveEvent();
+      parsedRows[idx].items[menuId] = Math.max(0, (parsedRows[idx].items[menuId] || 0) + delta);
+      if (getRowTotalQty(ev, parsedRows[idx]) > 0 && parsedRows[idx].name) parsedRows[idx].selected = true;
+      renderParsePreview();
+    }
+    function fillSampleLineText() {
+      const ev = getActiveEvent();
+      const m1 = ev.menu[0] ? ev.menu[0].shortName : '1號';
+      const m2 = ev.menu[1] ? ev.menu[1].shortName : m1;
+      document.getElementById('lineInput').value =
+        '2026/12/03 星期四\n張媽媽 上午10:15\n博掄' + m1 + '+1\n1. 羽彤 ' + m1 + '兩個 ' + m2 + '一個（不要酸菜）\n2. 楷翔：' + m1 + '*1、' + m2 + '*1\n陳爸爸 上午10:42\n芷嫣 ' + m2 + '+2 飯少';
+      parseLineInput();
+    }
+    function clearLineInput() { document.getElementById('lineInput').value = ''; parseLineInput(); }
+
+    function commitLineImport() {
+      const ev = getActiveEvent();
+      const mergeDup = document.getElementById('importMergeDup').checked;
+      const toImport = parsedRows
+        .filter(function (r) { return r.selected && r.name && getRowTotalQty(ev, r) > 0; })
+        .map(function (r) { return { name: r.name, items: r.items, note: r.note }; });
+      if (toImport.length === 0) return;
+
+      runGas('adminBatchImport', [adminPinSession, ev.id, toImport, mergeDup], '批次寫入試算表中...').then(function (res) {
+        clearLineInput();
+        applyServerState(res.state, ev.id);
+        switchAdminTab('orders');
+        showToast(res.message || '匯入完成');
+      }).catch(function (err) { showToast(err.message); });
+    }
+
+    // ==================== PICKUP MODE ====================
+    function setPickupFilter(f) { pickupFilter = f; renderPickup(); }
+
+    function renderPickup() {
+      const ev = getActiveEvent();
+      const s = getEventSummary(ev);
+      const pct = s.totalQty > 0 ? Math.round((s.pickedBoxes / s.totalQty) * 100) : 0;
+      const rem = {};
+      ev.menu.forEach(function (m) { rem[m.id] = 0; });
+      ev.orders.forEach(function (o) { if (!o.pickedUp) ev.menu.forEach(function (m) { rem[m.id] += Number(o.items[m.id]) || 0; }); });
+
+      document.getElementById('pickupProgressBox').innerHTML =
+        '<div class="flex-between" style="font-size:12px;">' +
+          '<strong>已發放 <span class="mono" style="color:var(--primary);">' + s.pickedBoxes + ' / ' + s.totalQty + '</span> 個便當（' + s.pickedOrders + '/' + ev.orders.length + ' 筆）</strong>' +
+          '<div class="flex-row" style="gap:6px;"><span style="color:var(--muted);">待領餘量：</span>' +
+            ev.menu.map(function (m) { return '<span class="badge b-neutral mono">' + escapeHtml(m.shortName) + ' ' + rem[m.id] + '</span>'; }).join('') +
+          '</div>' +
+        '</div>' +
+        '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%; background:' + (pct === 100 ? 'var(--success)' : 'var(--primary)') + ';"></div></div>';
+
+      document.querySelectorAll('.pf-btn').forEach(function (btn) {
+        btn.className = 'pf-btn btn-sm ' + (btn.dataset.pf === pickupFilter ? 'btn-primary' : 'btn-secondary');
+      });
+
+      const q = (document.getElementById('pickupSearch').value || '').trim().toLowerCase();
+      const list = ev.orders.filter(function (o) {
+        if (pickupFilter === 'pending' && o.pickedUp) return false;
+        if (pickupFilter === 'picked' && !o.pickedUp) return false;
+        if (q && o.name.toLowerCase().indexOf(q) === -1 && (o.note || '').toLowerCase().indexOf(q) === -1) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('pickupGrid');
+      if (list.length === 0) {
+        grid.innerHTML = '<div style="grid-column:1/-1; padding:36px; text-align:center; color:var(--muted); font-size:13px;">' +
+          (pickupFilter === 'pending' && ev.orders.length > 0 ? '🎉 本場所有便當皆已發放完畢！' : '沒有符合條件的領餐名單') + '</div>';
+        return;
+      }
+
+      grid.innerHTML = list.map(function (o) {
+        const amt = getOrderAmount(ev, o);
+        const badges = ev.menu.filter(function (m) { return (o.items[m.id] || 0) > 0; }).map(function (m, i) {
+          return '<span class="badge ' + tagCls(i) + '" style="font-size:13px; padding:5px 10px;">' + escapeHtml(m.shortName) + ' × ' + o.items[m.id] + '</span>';
+        }).join('');
+        return '<div class="card card-pad" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px; ' + (o.pickedUp ? 'opacity:0.65;' : '') + '">' +
+          '<div class="stack-sm">' +
+            '<div class="flex-between"><strong style="font-size:16px;">' + escapeHtml(o.name) + '</strong>' +
+              (o.paidTo
+                ? '<span class="badge b-success">已繳（' + escapeHtml(o.paidTo) + '）</span>'
+                : '<button type="button" onclick="openPaymentModal(\'' + escapeHtml(o.id) + '\')" class="badge b-error" style="cursor:pointer;">未繳 ' + formatMoney(amt) + '</button>') +
+            '</div>' +
+            '<div class="flex-row" style="gap:6px;">' + badges + '</div>' +
+            (o.note ? '<div style="padding:7px 10px; border-radius:8px; background:var(--warning-soft); color:#92400e; font-size:12px; font-weight:600;">⚠️ 備註：' + escapeHtml(o.note) + '</div>' : '') +
+          '</div>' +
+          '<button type="button" onclick="togglePickup(\'' + escapeHtml(o.id) + '\')" class="' + (o.pickedUp ? 'btn-secondary' : 'btn-primary') + '" style="width:100%; padding:11px;">' +
+            (o.pickedUp ? '✓ 已領取（點此取消）' : '確認發餐・標記已領取') +
+          '</button></div>';
+      }).join('');
+    }
+
+    function togglePickup(orderId) {
+      runGas('adminTogglePickup', [adminPinSession, orderId], '更新發餐狀態...').then(function (res) {
+        applyServerState(res.state);
+        showToast(res.message || '已更新');
+      }).catch(function (err) { showToast(err.message); });
+    }
+
+    function resetAllPickup() {
+      if (!confirm('確定要將本場全部名單重設為「未領取」嗎？')) return;
+      const ev = getActiveEvent();
+      runGas('adminResetPickup', [adminPinSession, ev.id], '重設中...').then(function (res) {
+        applyServerState(res.state);
+        showToast(res.message || '已重設');
+      }).catch(function (err) { showToast(err.message); });
+    }
+
+    // ==================== EXPORT & LINE TEMPLATES ====================
+    function renderExportTemplates() {
+      const ev = getActiveEvent();
+      const s = getEventSummary(ev);
+      const itemLines = ev.menu.map(function (m, i) { return (i + 1) + '）' + m.name + ' $' + m.price + '：共 ' + (s.itemCounts[m.id] || 0) + ' 個'; }).join('\n');
+      const orderLines = ev.orders.map(function (o, i) {
+        const itemsTxt = ev.menu.filter(function (m) { return (o.items[m.id] || 0) > 0; }).map(function (m) { return m.shortName + '+' + o.items[m.id]; }).join(' ');
+        const payTxt = o.paidTo ? ('✅已繳(' + o.paidTo + ')') : ('⬜未繳 $' + getOrderAmount(ev, o));
+        return (i + 1) + '. ' + o.name + '：' + itemsTxt + (o.note ? ' [' + o.note + ']' : '') + '｜' + payTxt;
+      }).join('\n');
+
+      const tplGroup = '【' + ev.title + ' 最新統計】\n截止時間：' + ev.deadlineLabel + '\n費用請交給：' + ev.collectors.join('、') + '\n\n' +
+        itemLines + '\n👉 總計：' + s.totalQty + ' 個便當，總金額 ' + formatMoney(s.totalAmount) + '\n\n--- 登記名單（共 ' + ev.orders.length + ' 筆）---\n' +
+        (orderLines || '（目前尚無登記）') + '\n\n請家長幫忙確認品項與數量，謝謝大家！';
+
+      const specialNotes = ev.orders.filter(function (o) { return o.note && o.note.trim(); }).map(function (o) {
+        const t = ev.menu.filter(function (m) { return (o.items[m.id] || 0) > 0; }).map(function (m) { return m.shortName + '×' + o.items[m.id]; }).join('、');
+        return '・' + o.name + '（' + t + '）：' + o.note;
+      }).join('\n');
+
+      const tplVendor = '老闆您好，我們要預訂【' + ev.title + '】便當，明細如下：\n\n' +
+        ev.menu.map(function (m) { return '・' + m.name + '（$' + m.price + '）× ' + (s.itemCounts[m.id] || 0) + ' 個 = ' + formatMoney((s.itemCounts[m.id] || 0) * m.price); }).join('\n') +
+        '\n\n🍱 總數量：' + s.totalQty + ' 個\n💰 總金額：' + formatMoney(s.totalAmount) +
+        (specialNotes ? ('\n\n📝 特殊備註：\n' + specialNotes) : '') + '\n\n再麻煩確認訂單，謝謝老闆！';
+
+      const unpaid = ev.orders.filter(function (o) { return !o.paidTo; });
+      const tplUnpaid = unpaid.length > 0
+        ? ('【' + ev.title + ' 繳費溫馨提醒】\n提醒以下尚未繳費的家長，麻煩於 ' + ev.deadlineLabel + ' 前交給「' + ev.collectors.join('」或「') + '」，謝謝！\n\n' +
+          unpaid.map(function (o, i) {
+            const t = ev.menu.filter(function (m) { return (o.items[m.id] || 0) > 0; }).map(function (m) { return m.shortName + '×' + o.items[m.id]; }).join('、');
+            return (i + 1) + '. ' + o.name + '（' + t + '）：' + formatMoney(getOrderAmount(ev, o));
+          }).join('\n') + '\n\n待收合計：' + unpaid.length + ' 筆，共 ' + formatMoney(s.unpaidAmount))
+        : ('【' + ev.title + '】\n🎉 本場全部 ' + ev.orders.length + ' 筆費用（' + formatMoney(s.totalAmount) + '）皆已收齊！');
+
+      const tplReconcile = '【' + ev.title + ' 收款對帳結算表】\n應收總額：' + formatMoney(s.totalAmount) + '\n已收總額：' + formatMoney(s.paidAmount) +
+        '\n尚欠未收：' + formatMoney(s.unpaidAmount) + '（' + s.unpaidCount + ' 筆）\n\n' +
+        ev.collectors.map(function (c) {
+          const co = ev.orders.filter(function (o) { return o.paidTo === c; });
+          const cash = co.filter(function (o) { return (o.payMethod || '現金') === '現金'; }).reduce(function (sum, o) { return sum + getOrderAmount(ev, o); }, 0);
+          const tr = co.filter(function (o) { return o.payMethod === '轉帳'; }).reduce(function (sum, o) { return sum + getOrderAmount(ev, o); }, 0);
+          return '👤 ' + c + ' 代收：' + formatMoney(s.collectorTotals[c] || 0) + '（' + co.length + '筆｜現金 ' + formatMoney(cash) + '、轉帳 ' + formatMoney(tr) + '）\n' +
+            (co.map(function (o) { return '  - ' + o.name + '：' + formatMoney(getOrderAmount(ev, o)) + '（' + (o.payMethod || '現金') + '）'; }).join('\n') || '  （尚無紀錄）');
+        }).join('\n\n');
+
+      const templates = [
+        { id: 'tplGroup', title: '📋 LINE 群組最新對帳公告', desc: '貼回群組讓家長核對品項與繳費狀態', text: tplGroup },
+        { id: 'tplVendor', title: '🍱 便當店下單總表', desc: '直接複製傳給便當店訂餐', text: tplVendor },
+        { id: 'tplUnpaid', title: '💰 未繳費溫馨催繳名單', desc: '自動篩選未繳名單與各自應繳金額', text: tplUnpaid },
+        { id: 'tplReconcile', title: '🧾 收款負責人對帳結算表', desc: ev.collectors.join('／') + ' 現金與轉帳明細小計', text: tplReconcile }
+      ];
+
+      document.getElementById('exportTemplatesGrid').innerHTML = templates.map(function (t) {
+        return '<div class="card card-pad stack-sm">' +
+          '<div class="flex-between"><div><strong style="font-size:14px;">' + escapeHtml(t.title) + '</strong><div style="font-size:12px; color:var(--muted);">' + escapeHtml(t.desc) + '</div></div>' +
+          '<button type="button" onclick="copyText(document.getElementById(\'' + t.id + '\').value, \'已複製到剪貼簿，可直接貼到 LINE！\')" class="btn-primary btn-sm">複製文案</button></div>' +
+          '<textarea id="' + t.id + '" readonly rows="8" class="input mono" style="font-size:12px; resize:vertical;">' + escapeHtml(t.text) + '</textarea>' +
+        '</div>';
+      }).join('');
+    }
+
+    function exportCSV() {
+      const ev = getActiveEvent();
+      const s = getEventSummary(ev);
+      const headers = ['編號', '孩子姓名'].concat(ev.menu.map(function (m) { return m.name + '($' + m.price + ')'; })).concat(['總數量', '應繳金額', '收款狀態', '付款方式', '是否已領餐', '備註']);
+      const rows = ev.orders.map(function (o, i) {
+        return [i + 1, o.name].concat(ev.menu.map(function (m) { return Number(o.items[m.id]) || 0; }))
+          .concat([getOrderTotalQty(ev, o), getOrderAmount(ev, o), o.paidTo ? ('已交' + o.paidTo) : '未繳費', o.paidTo ? (o.payMethod || '現金') : '', o.pickedUp ? '已領取' : '未領取', o.note || '']);
+      });
+      rows.push(['總計', ev.orders.length + '人'].concat(ev.menu.map(function (m) { return s.itemCounts[m.id] || 0; })).concat([s.totalQty, s.totalAmount, '已收' + s.paidAmount + '/未收' + s.unpaidAmount, '', '已領' + s.pickedBoxes + '個', '']));
+      const csv = '\uFEFF' + [headers].concat(rows).map(function (r) { return r.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = ev.title + '_統計表.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已下載 CSV 表格');
+    }
+
+    // ==================== EVENT / MENU / PIN MODAL ====================
+    function openEventModal(mode) {
+      eventModalMode = mode;
+      const isCreate = mode === 'create';
+      const ev = getActiveEvent();
+
+      document.getElementById('eventModalTitle').textContent = isCreate ? '新增比賽場次與專屬便當選項' : '本場比賽設定與管理者密碼';
+      document.getElementById('evSaveBtn').textContent = isCreate ? '建立新比賽場次' : '儲存設定';
+      document.getElementById('presetRow').classList.toggle('hidden', !isCreate);
+      document.getElementById('pinSettingsSection').classList.toggle('hidden', isCreate);
+      document.getElementById('evDangerActions').classList.toggle('hidden', isCreate);
+      document.getElementById('deleteEventBtn').disabled = serverState.events.length <= 1;
+      document.getElementById('evNewPin').value = '';
+
+      if (isCreate) {
+        const nextWeek = new Date(Date.now() + 7 * 86400000);
+        document.getElementById('evTitle').value = '';
+        document.getElementById('evCategory').value = '';
+        document.getElementById('evCollectors').value = ev ? ev.collectors.join('、') : '敏禎媽、品妍媽';
+        document.getElementById('evDeadlineLabel').value = '';
+        document.getElementById('evDeadlineISO').value = nextWeek.toISOString().slice(0, 11) + '12:00';
+        document.getElementById('evSubtitle').value = '請填寫孩子姓名並選擇本場次便當品項。';
+        document.getElementById('evVisible').checked = true;
+        tempModalMenu = [
+          { id: 'm_' + Date.now() + '_1', name: '古早味排骨飯', shortName: '排骨', price: 130, keywords: [] },
+          { id: 'm_' + Date.now() + '_2', name: '香酥雞腿飯', shortName: '雞腿', price: 135, keywords: [] }
+        ];
+      } else {
+        document.getElementById('evTitle').value = ev.title;
+        document.getElementById('evCategory').value = ev.category || '';
+        document.getElementById('evCollectors').value = ev.collectors.join('、');
+        document.getElementById('evDeadlineLabel').value = ev.deadlineLabel;
+        document.getElementById('evDeadlineISO').value = ev.deadlineISO;
+        document.getElementById('evSubtitle').value = ev.subtitle || '';
+        document.getElementById('evVisible').checked = ev.visibleToParents !== false;
+        tempModalMenu = JSON.parse(JSON.stringify(ev.menu));
+      }
+      renderTempModalMenu();
+      document.getElementById('eventModal').classList.remove('hidden');
+    }
+
+    function applyMenuPreset(type) {
+      const ts = Date.now();
+      if (type === 'xport') {
+        tempModalMenu = [
+          { id: 'm_' + ts + '_1', name: '古早味排骨飯', shortName: '排骨', price: 130, keywords: [] },
+          { id: 'm_' + ts + '_2', name: '香酥雞腿飯', shortName: '雞腿', price: 135, keywords: [] }
+        ];
+      } else if (type === 'healthy') {
+        tempModalMenu = [
+          { id: 'm_' + ts + '_1', name: '舒肥嫩雞胸餐盒', shortName: '雞胸', price: 125, keywords: [] },
+          { id: 'm_' + ts + '_2', name: '鹽烤挪威鯖魚餐盒', shortName: '鯖魚', price: 140, keywords: [] },
+          { id: 'm_' + ts + '_3', name: '高蛋白蔬食餐盒（素）', shortName: '蔬食', price: 115, keywords: ['素食', '素'] }
+        ];
+      } else {
+        tempModalMenu = [
+          { id: 'm_' + ts + '_1', name: '招牌控肉飯', shortName: '控肉', price: 115, keywords: [] },
+          { id: 'm_' + ts + '_2', name: '滷大雞腿飯', shortName: '雞腿', price: 130, keywords: [] },
+          { id: 'm_' + ts + '_3', name: '香煎魚排飯', shortName: '魚排', price: 120, keywords: [] },
+          { id: 'm_' + ts + '_4', name: '健康素食便當', shortName: '素食', price: 100, keywords: ['素'] }
+        ];
+      }
+      renderTempModalMenu();
+      showToast('已套用菜單範本');
+    }
+
+    function renderTempModalMenu() {
+      document.getElementById('evMenuList').innerHTML = tempModalMenu.map(function (m, i) {
+        return '<div class="subtle-box" style="padding:8px; display:grid; grid-template-columns:5fr 3fr 3fr 28px; gap:6px; align-items:center;">' +
+          '<input type="text" value="' + escapeHtml(m.name) + '" placeholder="完整品名" oninput="tempModalMenu[' + i + '].name=this.value" class="input input-sm" required />' +
+          '<input type="text" value="' + escapeHtml(m.shortName) + '" placeholder="簡稱" oninput="tempModalMenu[' + i + '].shortName=this.value" class="input input-sm" required />' +
+          '<input type="number" min="1" value="' + m.price + '" placeholder="單價" oninput="tempModalMenu[' + i + '].price=Number(this.value)||0" class="input input-sm mono" required />' +
+          '<button type="button" ' + (tempModalMenu.length <= 1 ? 'disabled' : '') + ' onclick="removeTempMenuItem(' + i + ')" class="btn-danger-soft" style="padding:4px; width:28px; height:28px;">✕</button>' +
+        '</div>';
+      }).join('');
+    }
+
+    function addTempMenuItem() {
+      tempModalMenu.push({ id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name: '', shortName: '', price: 120, keywords: [] });
+      renderTempModalMenu();
+    }
+    function removeTempMenuItem(i) { if (tempModalMenu.length > 1) { tempModalMenu.splice(i, 1); renderTempModalMenu(); } }
+
+    function saveEventModal(e) {
+      e.preventDefault();
+      const ev = getActiveEvent();
+      const collectors = document.getElementById('evCollectors').value.split(/[、,，\s]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+      const newPin = document.getElementById('evNewPin').value.trim();
+      if (newPin && newPin.length < 4) { showToast('新密碼長度至少需 4 碼'); return; }
+
+      const payload = {
+        mode: eventModalMode,
+        id: eventModalMode === 'edit' ? ev.id : '',
+        title: document.getElementById('evTitle').value.trim(),
+        category: document.getElementById('evCategory').value.trim(),
+        subtitle: document.getElementById('evSubtitle').value.trim(),
+        deadlineLabel: document.getElementById('evDeadlineLabel').value.trim(),
+        deadlineISO: document.getElementById('evDeadlineISO').value,
+        collectors: collectors,
+        visibleToParents: document.getElementById('evVisible').checked,
+        menu: tempModalMenu,
+        newPin: newPin
+      };
+
+      runGas('adminSaveEvent', [adminPinSession, payload], '儲存場次設定中...').then(function (res) {
+        if (newPin) adminPinSession = newPin;
+        closeModal('eventModal');
+        pFormQty = {}; aFormQty = {};
+        applyServerState(res.state, res.activeEventId || activeEventId);
+        showToast(res.message || '已儲存');
+      }).catch(function (err) { showToast(err.message); });
+    }
+
+    function toggleOrderLock() {
+      const ev = getActiveEvent();
+      runGas('adminToggleLock', [adminPinSession, ev.id], '更新鎖定狀態...').then(function (res) {
+        applyServerState(res.state);
+        showToast(res.message || '已更新');
+      }).catch(function (err) { showToast(err.message); });
+    }
+
+    function clearCurrentEventOrders() {
+      if (!confirm('確定要清空本場所有訂購紀錄嗎？此動作無法復原。')) return;
+      const ev = getActiveEvent();
+      runGas('adminClearEventOrders', [adminPinSession, ev.id], '清空名單中...').then(function (res) {
+        closeModal('eventModal');
+        applyServerState(res.state);
+        showToast(res.message || '已清空');
+      }).catch(function (err) { showToast(err.message); });
+    }
+
+    function deleteCurrentEvent() {
+      const ev = getActiveEvent();
+      if (!confirm('確定要刪除「' + ev.title + '」及其所有訂購紀錄嗎？')) return;
+      runGas('adminDeleteEvent', [adminPinSession, ev.id], '刪除場次中...').then(function (res) {
+        closeModal('eventModal');
+        applyServerState(res.state, res.activeEventId);
+        showToast(res.message || '已刪除');
+      }).catch(function (err) { showToast(err.message); });
+    }
+
+    // ==================== MODALS & LIFECYCLE ====================
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function closeModalOnBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') ['pinModal', 'receiptModal', 'paymentModal', 'editModal', 'eventModal'].forEach(closeModal);
+    });
+
+    function renderAll() {
+      renderTopBar();
+      document.getElementById('parentView').classList.toggle('hidden', isAdminMode);
+      document.getElementById('adminView').classList.toggle('hidden', !isAdminMode);
+      if (isAdminMode) renderAdminView();
+      else renderParentView();
+    }
+
+    // Boot
+    refreshFromServer(true);
+  </script>
+</body>
+</html>
